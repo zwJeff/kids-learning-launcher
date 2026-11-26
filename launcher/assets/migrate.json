@@ -1,0 +1,27 @@
+{
+  "from": "com.youchuang.kidslauncher v0.1",
+  "pin": "",
+  "config": {
+    "setupDone": true,
+    "childName": "宝贝",
+    "avatar": "🦊",
+    "theme": "mario",
+    "themeEpoch": 2,
+    "sound": true,
+    "totalMinutes": 60,
+    "whitelist": ["com.zui.recorder", "com.youku.phone", "com.qh.tesla", "com.netease.qin", "net.huanci.hsjpro", "com.ukids.client.phone", "com.ihuman.write", "com.htwoplayers.srjjc", "com.larus.nova", "com.hongen.app.word"],
+    "appLimits": {},
+    "quiet": [{"start": "21:00", "end": "07:00", "on": false}, {"start": "12:30", "end": "13:30", "on": false}],
+    "eyeCare": true,
+    "remindBefore5": true,
+    "mathGate": true,
+    "questEnabled": true,
+    "questLimitMinutes": 0,
+    "learningApps": [],
+    "learnReward": true,
+    "timeUnlock": true,
+    "starPerMinutes": 10,
+    "unlockPerStars": 5,
+    "bonusCapMinutes": 30
+  }
+}

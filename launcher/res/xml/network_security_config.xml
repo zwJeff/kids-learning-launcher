@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 自用版：允许明文，方便家里 NAS / 局域网自建 WebDAV。
+     若将来要上架应用商店，请把 cleartextTrafficPermitted 改为 false。 -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

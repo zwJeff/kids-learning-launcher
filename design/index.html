@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星星闯关 · 儿童学习激励 App 高保真交互原型</title>
+<style>
+:root{
+  --sky:#6FC3FF; --sun:#FFD24C; --grass:#7ED957; --coral:#FF8A65;
+  --violet:#9B8CFF; --cream:#FFF9F0; --ink:#3A3A45;
+  --line:3px solid var(--ink);
+  --shadow:0 4px 0 rgba(58,58,69,.20), 0 8px 18px rgba(58,58,69,.12);
+  --font:"Yuanti SC","YouYuan","Hiragino Sans GB","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);color:var(--ink);background:#EAF4FD;background-image:radial-gradient(circle at 12% 8%,#fff9e8 0,transparent 32%),radial-gradient(circle at 88% 82%,#e8e0ff 0,transparent 34%);min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+h1,h2,h3,h4,p{margin:0}
+
+/* ---------- 外层展示框架 ---------- */
+.topbar{max-width:1180px;margin:0 auto;padding:26px 24px 12px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-logo{width:52px;height:52px;border-radius:18px;background:var(--sun);border:var(--line);box-shadow:var(--shadow);display:grid;place-items:center;font-size:30px;color:#fff;text-shadow:0 2px 0 #d79b12;transform:rotate(-8deg)}
+.brand h1{font-size:24px;letter-spacing:1px}
+.brand p{font-size:13px;opacity:.62;margin-top:3px}
+.topbar-meta{font-size:12px;opacity:.6;border:2px dashed rgba(58,58,69,.25);padding:8px 12px;border-radius:12px}
+.nav{max-width:1180px;margin:0 auto;padding:6px 24px 14px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.nav-group{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.nav-label{font-size:11px;font-weight:800;letter-spacing:1px;opacity:.45;margin-right:2px}
+.chip{font-size:13px;font-weight:700;padding:7px 13px;border-radius:999px;background:#fff;border:2px solid rgba(58,58,69,.16);transition:.18s;white-space:nowrap}
+.chip:hover{transform:translateY(-2px);border-color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 3px 0 rgba(58,58,69,.25)}
+.chip.adult.on{background:#2F6BD8;border-color:#2F6BD8}
+.workbench{max-width:1180px;margin:0 auto;padding:0 24px 60px;display:flex;gap:30px;align-items:flex-start;flex-wrap:wrap}
+.phone-col{flex:0 0 auto}
+.phone{width:390px;height:780px;background:#2c2c36;border-radius:46px;padding:11px;box-shadow:0 24px 60px rgba(40,60,90,.28),inset 0 0 0 2px #555;border:2px solid #1e1e26;position:relative}
+.notch{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:104px;height:22px;background:#2c2c36;border-radius:0 0 14px 14px;z-index:60}
+.screen{width:100%;height:100%;border-radius:36px;overflow:hidden;position:relative;background:linear-gradient(180deg,#8ED2FF 0%,#BCE7FF 42%,#DFF6D6 100%)}
+.homebar{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:118px;height:5px;border-radius:99px;background:rgba(255,255,255,.75);z-index:60;pointer-events:none}
+.phone-foot{width:390px;text-align:center;font-size:12px;opacity:.55;margin-top:14px;line-height:1.6}
+
+/* ---------- 通用孩子端 UI ---------- */
+.page{position:absolute;inset:0;display:none;overflow-y:auto;overflow-x:hidden;padding:96px 0 100px;scrollbar-width:none}
+.page::-webkit-scrollbar{display:none}
+.page.show{display:block;animation:fadein .3s ease-out}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.page.adult{padding:0 0 0;background:#fff}
+.hud{position:absolute;top:0;left:0;right:0;height:88px;z-index:40;padding:34px 14px 8px;display:flex;align-items:center;gap:9px;background:linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,255,255,.42) 72%,transparent);backdrop-filter:blur(6px)}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--coral);border:var(--line);display:grid;place-items:center;font-size:23px;box-shadow:0 2px 0 rgba(58,58,69,.2);flex:0 0 auto}
+.hud-name{font-size:15px;font-weight:800;line-height:1.15;flex:1;min-width:0}
+.hud-name small{display:block;font-size:10px;font-weight:600;opacity:.55;margin-top:2px}
+.hud-pill{display:flex;align-items:center;gap:5px;height:34px;padding:0 11px;border-radius:99px;background:var(--cream);border:var(--line);box-shadow:0 2px 0 rgba(58,58,69,.2);font-size:15px;font-weight:900;white-space:nowrap}
+.hud-pill .ic{font-size:16px;line-height:1}
+.hud-pill b{font-variant-numeric:tabular-nums}
+#starCount{display:inline-block;min-width:20px;text-align:center}
+#starCount.bump{animation:bump .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes bump{0%{transform:scale(1)}45%{transform:scale(1.6);color:#E8890B}100%{transform:scale(1)}}
+.tabbar{position:absolute;bottom:0;left:0;right:0;height:88px;z-index:40;background:rgba(255,249,240,.96);border-top:var(--line);display:flex;padding:8px 6px 18px;box-shadow:0 -4px 14px rgba(58,58,69,.10)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:18px;font-size:11px;font-weight:800;position:relative;transition:.15s}
+.tab .ti{font-size:23px;line-height:1.15;filter:grayscale(.35)}
+.tab.on{background:var(--sun);border:2.5px solid var(--ink);box-shadow:0 3px 0 rgba(58,58,69,.25)}
+.tab.on .ti{filter:none}
+.tab:not(.on):active{transform:scale(.93)}
+.dot{position:absolute;top:2px;right:12px;width:15px;height:15px;border-radius:50%;background:#F04444;color:#fff;font-size:10px;font-weight:900;display:grid;place-items:center;border:2px solid #fff}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:62px;border-radius:99px;background:var(--sun);border:var(--line);box-shadow:0 5px 0 #D79B12,0 9px 16px rgba(58,58,69,.16);font-size:20px;font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18);transition:transform .15s,box-shadow .15s;width:100%}
+.btn:active{transform:scale(.94) translateY(3px);box-shadow:0 2px 0 #D79B12}
+.btn.green{background:var(--grass);box-shadow:0 5px 0 #52A93A,0 9px 16px rgba(58,58,69,.16)}
+.btn.green:active{box-shadow:0 2px 0 #52A93A}
+.btn.violet{background:var(--violet);box-shadow:0 5px 0 #6E5FD1,0 9px 16px rgba(58,58,69,.16)}
+.btn.small{height:44px;font-size:15px;box-shadow:0 3px 0 #D79B12}
+.card{background:var(--cream);border:var(--line);border-radius:24px;box-shadow:var(--shadow)}
+.sec-title{font-size:20px;font-weight:900;margin:0 18px 12px;display:flex;align-items:center;gap:8px}
+.sec-title small{font-size:12px;font-weight:700;opacity:.55;margin-left:auto}
+.sound-toggle{position:absolute;top:88px;right:14px;z-index:45;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.9);border:2.5px solid var(--ink);display:grid;place-items:center;font-size:15px;box-shadow:0 2px 0 rgba(58,58,69,.2)}
+
+/* ---------- 1 闯关地图 ---------- */
+.sky-deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cloud{position:absolute;background:#fff;border:var(--line);border-radius:99px;opacity:.85;box-shadow:0 3px 0 rgba(58,58,69,.10)}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border:var(--line);border-radius:50%}
+.cloud.c1{width:92px;height:30px;top:118px;left:16px}
+.cloud.c1::before{width:40px;height:40px;top:-20px;left:14px;border-bottom-color:#fff}
+.cloud.c2{width:70px;height:24px;top:210px;right:-12px;transform:scale(.9)}
+.cloud.c2::before{width:32px;height:32px;top:-16px;left:16px}
+.hills{position:absolute;bottom:84px;left:-30px;right:-30px;height:170px;background:#8FD86A;border-top:var(--line);border-radius:50% 50% 0 0/70px 70px 0 0;opacity:.75}
+.hills.b{background:#6CC84F;bottom:84px;height:110px;left:-120px;right:120px;opacity:.6}
+.chapter{position:relative;z-index:3;margin:2px 18px 0}
+.chapter-pill{display:inline-block;background:var(--violet);color:#fff;border:var(--line);border-radius:99px;padding:6px 14px;font-size:13px;font-weight:900;box-shadow:0 3px 0 rgba(58,58,69,.22)}
+.chapter h2{font-size:19px;font-weight:900;margin-top:9px;text-shadow:0 2px 0 rgba(255,255,255,.7)}
+.map-area{position:relative;height:560px;margin-top:6px}
+.map-path{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;width:62px;height:62px;border-radius:50%;border:var(--line);display:grid;place-items:center;font-size:27px;transform:translate(-50%,-50%);box-shadow:0 4px 0 rgba(58,58,69,.22);z-index:3}
+.node.done{background:var(--grass)}
+.node.current{background:var(--sun);animation:nodefloat 2.4s ease-in-out infinite}
+.node.locked{background:#D5D9E0;color:#8B9099}
+.node .flag{position:absolute;top:-30px;left:50%;transform:translateX(-50%);font-size:22px;filter:drop-shadow(0 2px 0 rgba(58,58,69,.2))}
+.node .num{position:absolute;bottom:-22px;background:var(--ink);color:#fff;font-size:10px;font-weight:900;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.ring{position:absolute;width:88px;height:88px;border-radius:50%;border:4px solid var(--sun);transform:translate(-50%,-50%);z-index:2;animation:breathe 1.9s ease-out infinite;pointer-events:none}
+@keyframes breathe{0%{transform:translate(-50%,-50%) scale(.72);opacity:.95}100%{transform:translate(-50%,-50%) scale(1.35);opacity:0}}
+@keyframes nodefloat{0%,100%{transform:translate(-50%,-50%) translateY(0)}50%{transform:translate(-50%,-50%) translateY(-7px)}}
+.chest{position:absolute;left:50%;top:44px;transform:translateX(-50%);text-align:center;z-index:3}
+.chest .gift{font-size:44px;filter:drop-shadow(0 3px 0 rgba(58,58,69,.2))}
+.chest span{display:block;font-size:11px;font-weight:900;background:var(--coral);color:#fff;border:2.5px solid var(--ink);padding:3px 9px;border-radius:99px;white-space:nowrap}
+.map-fab{position:sticky;bottom:96px;margin:0 18px;z-index:20;width:calc(100% - 36px)}
+
+/* ---------- 2 今日关卡 ---------- */
+.today-head{margin:0 18px 14px}
+.today-head h2{font-size:26px;font-weight:900}
+.today-head p{font-size:13px;opacity:.65;margin-top:4px;font-weight:700}
+.progress-line{height:16px;background:#fff;border:var(--line);border-radius:99px;margin:12px 0 0;overflow:hidden;box-shadow:0 2px 0 rgba(58,58,69,.15)}
+.progress-line i{display:block;height:100%;background:var(--grass);border-right:2px solid var(--ink);transition:width .5s cubic-bezier(.34,1.56,.64,1)}
+.cardstrip{display:flex;gap:14px;overflow-x:auto;padding:6px 18px 16px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.cardstrip::-webkit-scrollbar{display:none}
+.taskcard{flex:0 0 246px;scroll-snap-align:center;background:var(--cream);border:var(--line);border-radius:24px;box-shadow:var(--shadow);padding:16px;position:relative;min-height:296px;display:flex;flex-direction:column;transition:.18s;overflow:hidden}
+.taskcard:active{transform:scale(.97)}
+.taskcard.done{background:#E9F9E1}
+.tc-icon{width:78px;height:78px;border-radius:24px;background:#fff;border:var(--line);display:grid;place-items:center;font-size:42px;box-shadow:0 3px 0 rgba(58,58,69,.18);margin:0 auto 10px}
+.taskcard h3{font-size:20px;font-weight:900;text-align:center}
+.taskcard p{font-size:13px;opacity:.65;text-align:center;margin-top:6px;line-height:1.5;font-weight:600;flex:1}
+.tc-star{display:flex;align-items:center;justify-content:center;gap:5px;background:var(--sun);border:2.5px solid var(--ink);border-radius:99px;padding:6px 12px;font-size:16px;font-weight:900;margin-top:8px;box-shadow:0 3px 0 rgba(58,58,69,.2)}
+.stamp{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-16deg);background:rgba(126,217,87,.94);border:4px double #fff;color:#fff;font-size:24px;font-weight:900;padding:10px 16px;border-radius:14px;text-shadow:0 2px 0 rgba(0,0,0,.2);box-shadow:0 4px 14px rgba(58,58,69,.2);animation:stampin .45s cubic-bezier(.34,1.56,.64,1);pointer-events:none;white-space:nowrap}
+@keyframes stampin{0%{transform:translate(-50%,-50%) rotate(-16deg) scale(2.4);opacity:0}100%{transform:translate(-50%,-50%) rotate(-16deg) scale(1);opacity:1}}
+.today-go{margin:4px 18px 0;width:calc(100% - 36px)}
+.tip{margin:16px 18px;background:rgba(255,255,255,.7);border:2.5px dashed rgba(58,58,69,.25);border-radius:18px;padding:12px 14px;font-size:12px;line-height:1.7;font-weight:700;opacity:.75}
+
+/* ---------- 3 闯关页 ---------- */
+.quest-bg{position:absolute;inset:0;background:linear-gradient(165deg,#A99BFF 0%,#7FC9FF 55%,#FFE1A8 100%)}
+.quest-bubble{position:absolute;border:var(--line);background:rgba(255,255,255,.55);border-radius:50%}
+.quest-back{position:absolute;top:36px;left:14px;z-index:10;width:40px;height:40px;border-radius:50%;background:#fff;border:var(--line);display:grid;place-items:center;font-size:18px;font-weight:900;box-shadow:0 3px 0 rgba(58,58,69,.2)}
+.quest-speaker{position:absolute;top:36px;right:14px;z-index:10;width:40px;height:40px;border-radius:50%;background:var(--sun);border:var(--line);display:grid;place-items:center;font-size:19px;box-shadow:0 3px 0 rgba(58,58,69,.2)}
+.quest-card{position:absolute;top:104px;left:5.5%;width:89%;background:var(--cream);border:var(--line);border-radius:30px;box-shadow:0 8px 0 rgba(58,58,69,.2),0 16px 30px rgba(58,58,69,.2);padding:22px 20px 24px;text-align:center}
+.q-top{font-size:12px;font-weight:900;color:#fff;background:var(--violet);border:2.5px solid var(--ink);border-radius:99px;padding:5px 14px;display:inline-block}
+.q-icon{width:112px;height:112px;margin:16px auto 10px;border-radius:34px;background:#fff;border:var(--line);display:grid;place-items:center;font-size:62px;box-shadow:0 4px 0 rgba(58,58,69,.18)}
+.quest-card h2{font-size:28px;font-weight:900;line-height:1.25}
+.quest-card p{font-size:16px;opacity:.68;font-weight:700;margin-top:8px;line-height:1.55}
+.ring-wrap{margin:18px auto 4px;width:118px;height:118px;position:relative}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-txt{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:900}
+.ring-txt small{display:block;font-size:10px;opacity:.55;font-weight:700}
+.q-steps{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.q-steps span{width:26px;height:8px;border-radius:99px;background:#DDD;border:2px solid var(--ink)}
+.q-steps span.on{background:var(--grass)}
+.quest-btn{position:absolute;bottom:112px;left:6%;width:88%;z-index:12}
+.quest-hint{position:absolute;bottom:92px;left:0;right:0;text-align:center;font-size:11px;font-weight:800;color:#fff;opacity:.85}
+
+/* ---------- 4 结算页 ---------- */
+.reward-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,#FFF3BF 0%,#FFD87A 38%,#FFB36B 100%)}
+.reward-sun{position:absolute;top:110px;left:50%;transform:translateX(-50%);width:270px;height:270px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.7),transparent 70%);animation:breathe2 2.6s ease-in-out infinite}
+@keyframes breathe2{0%,100%{transform:translateX(-50%) scale(.9);opacity:.55}50%{transform:translateX(-50%) scale(1.08);opacity:.95}}
+.reward-inner{position:relative;z-index:5;text-align:center;padding:120px 20px 0}
+.reward-hero{font-size:88px;line-height:1;filter:drop-shadow(0 6px 0 rgba(58,58,69,.18));animation:popin .7s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popin{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
+.reward-inner h2{font-size:34px;font-weight:900;margin-top:10px;color:#7A4A00;text-shadow:0 3px 0 rgba(255,255,255,.75)}
+.reward-inner p{font-size:16px;font-weight:800;opacity:.7;margin-top:6px}
+.gain{display:inline-flex;align-items:center;gap:8px;margin-top:20px;background:#fff;border:var(--line);border-radius:99px;padding:10px 24px;font-size:30px;font-weight:900;box-shadow:0 5px 0 rgba(58,58,69,.2)}
+.combo{margin:18px auto 0;width:78%;background:var(--coral);color:#fff;border:var(--line);border-radius:20px;padding:10px;font-size:14px;font-weight:900;box-shadow:0 4px 0 rgba(58,58,69,.2);display:none}
+.combo.show{display:block;animation:popin .5s cubic-bezier(.34,1.56,.64,1)}
+.chestpop{margin:18px auto 0;width:82%;background:#fff;border:var(--line);border-radius:22px;padding:14px;font-weight:900;box-shadow:var(--shadow);display:none}
+.chestpop.show{display:block;animation:popin .6s cubic-bezier(.34,1.56,.64,1)}
+.chestpop .g{font-size:44px;display:block;animation:chestopen 1.2s ease-in-out infinite}
+@keyframes chestopen{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.14)}}
+.reward-actions{position:absolute;bottom:106px;left:6%;width:88%;z-index:12;display:flex;flex-direction:column;gap:10px}
+.linkbtn{background:none;font-size:14px;font-weight:800;text-decoration:underline;opacity:.7;padding:6px}
+
+/* ---------- 5 愿望小屋 ---------- */
+.wish-top{margin:0 18px 14px;background:var(--violet);border:var(--line);border-radius:24px;padding:14px 16px;color:#fff;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px}
+.wish-top .em{font-size:38px}
+.wish-top h2{font-size:19px;font-weight:900}
+.wish-top p{font-size:12px;font-weight:700;opacity:.9;margin-top:3px}
+.wish-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 18px 12px}
+.wishcard{background:var(--cream);border:var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);position:relative;transition:.2s}
+.wishcard.ready{animation:glow 2.2s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,210,76,0),0 4px 0 rgba(58,58,69,.2)}50%{box-shadow:0 0 0 7px rgba(255,210,76,.55),0 0 22px 6px rgba(255,210,76,.55),0 4px 0 rgba(58,58,69,.2)}}
+.wish-img{height:112px;display:grid;place-items:center;font-size:56px;border-bottom:var(--line);position:relative}
+.wish-price{position:absolute;top:8px;right:8px;background:var(--sun);border:2.5px solid var(--ink);border-radius:99px;padding:3px 9px;font-size:13px;font-weight:900;display:flex;align-items:center;gap:3px;box-shadow:0 2px 0 rgba(58,58,69,.2)}
+.wish-body{padding:10px 11px 12px}
+.wish-body h3{font-size:15px;font-weight:900;line-height:1.3}
+.wish-meta{font-size:10px;opacity:.6;font-weight:700;margin-top:4px}
+.wish-bar{height:10px;background:#E7E2DA;border:2px solid var(--ink);border-radius:99px;margin-top:9px;overflow:hidden}
+.wish-bar i{display:block;height:100%;background:var(--sky)}
+.wish-need{font-size:11px;font-weight:900;margin-top:6px;color:#B06B00}
+.wish-btn{margin-top:9px;height:38px;width:100%;border-radius:99px;background:var(--sun);border:2.5px solid var(--ink);font-size:13px;font-weight:900;box-shadow:0 3px 0 rgba(58,58,69,.2)}
+.wish-btn:active{transform:scale(.95)}
+.wish-note{margin:6px 18px 0;font-size:11px;line-height:1.7;font-weight:700;opacity:.65;background:rgba(255,255,255,.6);border-radius:14px;padding:10px 12px}
+
+/* ---------- 6 成长图鉴 ---------- */
+.badge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:0 18px}
+.badge{background:var(--cream);border:var(--line);border-radius:20px;padding:12px 6px;text-align:center;box-shadow:0 3px 0 rgba(58,58,69,.18)}
+.badge .em{font-size:34px;filter:grayscale(1);opacity:.4}
+.badge.got .em{filter:none;opacity:1}
+.badge b{display:block;font-size:11px;font-weight:900;margin-top:4px}
+.badge small{font-size:9px;opacity:.55;font-weight:700}
+.calendar{margin:18px;background:var(--cream);border:var(--line);border-radius:24px;padding:14px;box-shadow:var(--shadow)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.cal-grid span{aspect-ratio:1;border-radius:9px;background:#EEE;display:grid;place-items:center;font-size:11px;font-weight:800;color:#AAA;border:2px solid transparent}
+.cal-grid span.on{background:var(--grass);color:#fff;border-color:var(--ink)}
+.cal-grid span.today{background:var(--sun);color:#fff;border-color:var(--ink);animation:breathe2 2s infinite}
+.tree{margin:18px;background:linear-gradient(180deg,#DFF3FF,#EAFBDD);border:var(--line);border-radius:24px;padding:14px;text-align:center;box-shadow:var(--shadow)}
+.tree .em{font-size:66px;display:block}
+.tree b{font-size:15px;font-weight:900}
+.tree p{font-size:11px;opacity:.6;font-weight:700;margin-top:3px}
+
+/* ---------- 7 家长端 ---------- */
+.parent-head{position:absolute;top:0;left:0;right:0;z-index:35;background:#fff;border-bottom:1px solid #E6E9EF;padding:36px 16px 0}
+.ph-row{display:flex;align-items:center;gap:10px;padding-bottom:12px}
+.ph-mark{width:30px;height:30px;border-radius:9px;background:#2F6BD8;color:#fff;display:grid;place-items:center;font-size:14px;font-weight:900}
+.ph-title{font-size:17px;font-weight:800;letter-spacing:.3px}
+.ph-exit{margin-left:auto;font-size:12px;font-weight:700;color:#2F6BD8;border:1.5px solid #CFDDF7;border-radius:8px;padding:5px 9px}
+.ptabs{display:flex;gap:2px}
+.ptab{flex:1;text-align:center;font-size:12px;font-weight:700;padding:9px 0;color:#8A93A3;border-bottom:2.5px solid transparent}
+.ptab.on{color:#2F6BD8;border-bottom-color:#2F6BD8}
+.parent-body{position:absolute;top:126px;bottom:0;left:0;right:0;overflow-y:auto;padding:16px;background:#F7F9FC;scrollbar-width:none}
+.parent-body::-webkit-scrollbar{display:none}
+.pcard{background:#fff;border:1px solid #E6E9EF;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(30,50,90,.05)}
+.pcard h3{font-size:14px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.pcard h3 small{margin-left:auto;font-size:11px;font-weight:600;color:#8A93A3}
+.prow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #F0F2F6;font-size:13px;font-weight:600}
+.prow:first-of-type{border-top:none}
+.pill{font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;background:#EDF3FF;color:#2F6BD8}
+.pill.warn{background:#FFF1E8;color:#D2691E}
+.pill.ok{background:#E9F8E8;color:#2E8B3E}
+.pill.gray{background:#F0F2F6;color:#8A93A3}
+.padd{margin-left:auto;font-size:12px;font-weight:800;color:#2F6BD8;border:1.5px dashed #AEC8F5;border-radius:8px;padding:5px 9px}
+.pset{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid #F0F2F6;font-size:13px;font-weight:600}
+.pset:first-of-type{border-top:none}
+.pset small{display:block;font-size:10px;color:#8A93A3;font-weight:500;margin-top:2px}
+.switch{width:40px;height:23px;border-radius:99px;background:#2F6BD8;position:relative;flex:0 0 auto}
+.switch::after{content:"";position:absolute;top:3px;right:3px;width:17px;height:17px;border-radius:50%;background:#fff}
+.switch.off{background:#CBD2DD}
+.switch.off::after{right:auto;left:3px}
+.pbtn{width:100%;height:42px;border-radius:10px;background:#2F6BD8;color:#fff;font-size:13px;font-weight:800;margin-top:10px}
+.pbtn.ghost{background:#fff;color:#2F6BD8;border:1.5px solid #CFDDF7}
+.pbtn:active{opacity:.8}
+.stat-row{display:flex;gap:10px;margin-bottom:12px}
+.stat{flex:1;background:#fff;border:1px solid #E6E9EF;border-radius:14px;padding:12px 10px;text-align:center}
+.stat b{display:block;font-size:22px;font-weight:900;color:#2F6BD8}
+.stat span{font-size:10px;color:#8A93A3;font-weight:600}
+.barchart{display:flex;align-items:flex-end;gap:10px;height:100px;padding:8px 4px 0}
+.barchart div{flex:1;background:#2F6BD8;border-radius:6px 6px 0 0;opacity:.85;position:relative}
+.barchart div span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;color:#8A93A3;font-weight:600}
+.todo{background:#FFF6EE;border:1.5px solid #FFD0A8;border-radius:14px;padding:12px;margin-bottom:12px}
+.todo h3{font-size:13px;font-weight:800;color:#B45309;margin-bottom:4px}
+.todo p{font-size:11px;color:#8A6A4A;font-weight:600;line-height:1.6}
+.ledger{font-size:11px;color:#6B7484;font-weight:600;line-height:2}
+.ledger b{color:#2F6BD8}
+
+/* ---------- 门禁 ---------- */
+.gate{position:absolute;inset:0;background:#F7F9FC;z-index:50;padding:100px 26px 30px;text-align:center}
+.gate .lock{width:74px;height:74px;margin:0 auto 16px;border-radius:22px;background:#EDF3FF;display:grid;place-items:center;font-size:36px}
+.gate h2{font-size:21px;font-weight:800}
+.gate p{font-size:12px;color:#8A93A3;font-weight:600;margin-top:6px;line-height:1.7}
+.dots{display:flex;justify-content:center;gap:12px;margin:24px 0 8px}
+.dots i{width:15px;height:15px;border-radius:50%;border:2px solid #2F6BD8;background:#fff}
+.dots i.on{background:#2F6BD8}
+.mathq{margin-top:14px;background:#fff;border:1.5px solid #E6E9EF;border-radius:12px;padding:12px;font-size:14px;font-weight:700}
+.mathq b{color:#2F6BD8;font-size:18px}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.keypad button{height:52px;border-radius:12px;background:#fff;border:1.5px solid #E6E9EF;font-size:20px;font-weight:800;box-shadow:0 2px 0 rgba(30,50,90,.06)}
+.keypad button:active{background:#EDF3FF;transform:scale(.95)}
+.gate-hint{margin-top:16px;font-size:11px;color:#A0A8B6;font-weight:600}
+
+/* ---------- 弹层 / 特效 ---------- */
+.overlay{position:fixed;inset:0;background:rgba(30,40,60,.55);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px)}
+.overlay.show{display:flex;animation:fadein .2s}
+.coupon{width:330px;max-width:100%;background:var(--cream);border:4px solid var(--ink);border-radius:26px;box-shadow:0 18px 40px rgba(0,0,0,.3);overflow:hidden;animation:popin .5s cubic-bezier(.34,1.56,.64,1);position:relative}
+.coupon-top{background:var(--violet);color:#fff;padding:18px;text-align:center;border-bottom:4px dashed var(--ink)}
+.coupon-top .em{font-size:52px}
+.coupon-top h2{font-size:22px;font-weight:900;margin-top:6px}
+.coupon-body{padding:18px;text-align:center}
+.coupon-body p{font-size:14px;font-weight:700;line-height:1.7}
+.coupon-code{margin-top:12px;font-size:11px;font-weight:800;letter-spacing:2px;opacity:.55;border-top:2px dashed rgba(58,58,69,.25);padding-top:12px}
+.coupon .btn{margin:0 18px 18px;width:calc(100% - 36px)}
+.confetti{position:absolute;font-size:18px;animation:fall 1.8s linear forwards}
+@keyframes fall{to{transform:translateY(500px) rotate(720deg);opacity:0}}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+.particle{position:absolute;color:var(--sun);font-size:26px;text-shadow:0 2px 0 var(--ink);line-height:1}
+.toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:99px;font-size:13px;font-weight:800;z-index:300;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- 右侧设计注释 ---------- */
+.notes{flex:1;min-width:270px;max-width:420px;background:#fff;border:1px solid #DDE8F3;border-radius:22px;padding:20px;box-shadow:0 8px 26px rgba(40,70,110,.08)}
+.notes h3{font-size:12px;letter-spacing:1.5px;color:#7A8AA0;font-weight:900;margin-bottom:10px}
+.notes .note-title{font-size:19px;font-weight:900;color:var(--ink);margin-bottom:8px}
+.notes .note-body{font-size:13px;line-height:1.85;color:#4A5568;font-weight:600}
+.notes .note-body b{color:var(--ink)}
+.notes ul{margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.9;color:#4A5568;font-weight:600}
+.divider{height:1px;background:#EAF0F7;margin:18px 0}
+.tokens{display:flex;flex-wrap:wrap;gap:8px}
+.tok{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;background:#F5F8FC;border-radius:8px;padding:5px 8px}
+.tok i{width:16px;height:16px;border-radius:5px;border:1.5px solid var(--ink);display:block}
+.readout{display:flex;gap:8px;flex-wrap:wrap}
+.ro{flex:1;min-width:76px;background:#F5F8FC;border-radius:12px;padding:9px;text-align:center}
+.ro b{display:block;font-size:19px;font-weight:900;color:#2F6BD8}
+.ro span{font-size:10px;color:#8A93A3;font-weight:700}
+.reset{margin-top:16px;font-size:11px;font-weight:800;color:#8A93A3;text-decoration:underline;width:100%;text-align:left}
+@media(max-width:820px){.workbench{justify-content:center}.notes{max-width:390px}.topbar,.nav{padding-left:16px;padding-right:16px}.workbench{padding-left:16px;padding-right:16px}}
+
+/* ---------- v0.2：时间要求 + 家长确认 ---------- */
+.tc-time{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:8px;font-size:11px;font-weight:900;color:#7A4A00;background:#FFF0C9;border:2px solid var(--ink);border-radius:99px;padding:4px 8px}
+.tc-tag{position:absolute;top:12px;right:12px;font-size:10px;font-weight:900;border:2px solid var(--ink);border-radius:99px;padding:3px 7px;color:#fff}
+.tc-tag.wait{background:var(--violet)}
+.tc-tag.ok{background:var(--grass)}
+.hud-pill.pending{background:#EFE9FF;color:#5B45B0;font-size:11px;height:30px;padding:0 8px;cursor:pointer}
+.hud-pill.pending b{font-size:13px}
+.quest-btn{bottom:150px}
+.quest-hint{bottom:96px}
+.quest-demo{position:absolute;bottom:120px;left:0;right:0;text-align:center;z-index:12}
+.quest-demo button{font-size:11px;font-weight:800;color:#fff;opacity:.85;text-decoration:underline;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.timer-label{font-size:10px;opacity:.6;font-weight:700}
+.ring-txt.urgent span{color:#D2691E}
+.gain-break{display:inline-block;margin-top:10px;font-size:12px;font-weight:900;color:#7A4A00;background:rgba(255,255,255,.78);border:2px dashed #B8860B;border-radius:14px;padding:7px 13px}
+.pending-note{margin:14px auto 0;width:84%;background:#fff;border:var(--line);border-radius:18px;padding:10px;font-size:12px;font-weight:800;color:#5B45B0;box-shadow:0 3px 0 rgba(58,58,69,.15);line-height:1.6}
+.wish-wait{margin-top:9px;font-size:11px;font-weight:900;color:#5B45B0;background:#EFE9FF;border:2px solid var(--ink);border-radius:12px;padding:7px 5px;text-align:center;line-height:1.5}
+.confirm-card{background:#FFF8EC;border:1.5px solid #FFD79A;border-radius:14px;padding:12px;margin-bottom:12px}
+.confirm-card h3{font-size:13px;font-weight:800;color:#9A5B00;margin-bottom:9px;display:flex;align-items:center;gap:6px}
+.confirm-card h3 small{margin-left:auto;font-size:10px;font-weight:600;color:#A08150}
+.confirm-row{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #F0E2C8;border-radius:10px;padding:8px;margin-bottom:7px;font-size:11px;font-weight:700;flex-wrap:wrap}
+.confirm-row .cr-name{flex:1;min-width:96px}
+.confirm-row .cr-star{color:#B45309;font-weight:900;white-space:nowrap}
+.mini-ok{border:1.5px solid #2E8B3E;color:#2E8B3E;background:#E9F8E8;border-radius:7px;padding:4px 8px;font-size:11px;font-weight:800}
+.mini-no{border:1.5px solid #C9CDD6;color:#8A93A3;background:#fff;border-radius:7px;padding:4px 7px;font-size:11px;font-weight:800}
+.mini-ok:active,.mini-no:active{transform:scale(.94)}
+.pill.wait{background:#EFE9FF;color:#5B45B0}
+.ptab .pdot{display:inline-block;min-width:15px;height:15px;line-height:15px;border-radius:99px;background:#F04444;color:#fff;font-size:9px;font-weight:900;margin-left:3px;vertical-align:middle}
+.info-list{text-align:left;margin:12px 0 0;font-size:12px;font-weight:700;line-height:2;color:var(--ink)}
+.info-list li{background:#F7F3FF;border-radius:10px;padding:5px 10px;margin-bottom:5px;list-style:none}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><div class="brand-logo">★</div><div><h1>星星闯关</h1><p>儿童学习激励 App · 高保真交互原型 v0.1</p></div></div>
+  <div class="topbar-meta">390 × 780 dp　·　Android　·　孩子端 / 家长端　·　可点击</div>
+</div>
+<div class="nav" id="nav"></div>
+
+<div class="workbench">
+  <div class="phone-col">
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen" id="screen">
+
+        <!-- 全局：孩子端状态条 -->
+        <div class="hud" id="hud">
+          <div class="avatar">🦊</div>
+          <div class="hud-name">垲垲<small>冒险家 Lv.3</small></div>
+          <div class="hud-pill"><span class="ic" style="color:#F0A500">★</span><b id="starCount">12</b></div>
+          <div class="hud-pill pending" id="pendingPill" style="display:none" onclick="showPendingInfo()" title="查看在路上的星星">⏳<b id="pendingCount">0</b></div>
+          <div class="hud-pill"><span class="ic">🔥</span><b id="streakCount">7</b></div>
+        </div>
+        <button class="sound-toggle" id="soundToggle" title="开关音效">🔊</button>
+
+        <!-- 1 闯关地图 -->
+        <section class="page show" data-page="map">
+          <div class="sky-deco"><div class="cloud c1"></div><div class="cloud c2"></div><div class="hills"></div><div class="hills b"></div></div>
+          <div class="chapter"><span class="chapter-pill">第 2 章 · 云朵草原</span><h2>今天也要闪闪发光 ✨</h2></div>
+          <div class="map-area">
+            <svg class="map-path" viewBox="0 0 390 560" preserveAspectRatio="none">
+              <path d="M 88 520 C 250 500, 288 448, 258 420 C 220 386, 112 424, 110 344 C 108 292, 232 320, 248 250 C 264 186, 108 222, 100 146 C 94 96, 190 108, 232 76" fill="none" stroke="#3A3A45" stroke-width="17" stroke-linecap="round" stroke-dasharray="2 26" opacity=".28"/>
+              <path d="M 88 520 C 250 500, 288 448, 258 420 C 220 386, 112 424, 110 344 C 108 292, 232 320, 248 250 C 264 186, 108 222, 100 146 C 94 96, 190 108, 232 76" fill="none" stroke="#FFF9F0" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 26" opacity=".95"/>
+            </svg>
+            <div class="chest"><div class="gift">🎁</div><span>章节宝箱</span></div>
+            <div class="node done" style="left:88px;top:520px">✓<span class="num">周一</span></div>
+            <div class="node done" style="left:258px;top:420px">✓<span class="num">周二</span></div>
+            <div class="node done" style="left:110px;top:344px">✓<span class="num">周三</span></div>
+            <div class="ring" style="left:248px;top:250px"></div>
+            <div class="node current" style="left:248px;top:250px"><span class="flag">🚩</span>⭐<span class="num">今天 · 起点</span></div>
+            <div class="node locked" style="left:100px;top:146px">🔒<span class="num">周五</span></div>
+            <div class="node locked" style="left:232px;top:76px">🔒<span class="num">周六</span></div>
+          </div>
+          <button class="btn map-fab" onclick="go('today')">进入今日关卡 →</button>
+        </section>
+
+        <!-- 2 今日关卡 -->
+        <section class="page" data-page="today">
+          <div class="today-head"><h2>今天的关卡 🗺</h2><p id="todaySub">4 个关卡 · 完成全部可得 11 颗星 + 宝箱 3 颗</p>
+            <div class="progress-line"><i id="todayBar" style="width:0%"></i></div>
+          </div>
+          <div class="cardstrip" id="cardstrip"></div>
+          <button class="btn today-go" id="todayGo" onclick="startNext()">开始闯关 →</button>
+          <div class="tip">💡 每张卡都标了<b>目标时长</b>：按时完成额外 +1 颗星，超时也照拿基础星、不扣分。完成后星星先「在路上」，爸爸妈妈确认后才可以拿去换愿望。</div>
+        </section>
+
+        <!-- 3 闯关页 -->
+        <section class="page" data-page="quest">
+          <div class="quest-bg"></div>
+          <div class="quest-bubble" style="width:90px;height:90px;top:160px;left:-30px"></div>
+          <div class="quest-bubble" style="width:60px;height:60px;top:560px;right:-20px"></div>
+          <button class="quest-back" onclick="go('today')">‹</button>
+          <button class="quest-speaker" onclick="speak()" title="朗读任务">🔊</button>
+          <div class="quest-card">
+            <span class="q-top" id="qIndex">关卡 1 / 4</span>
+            <div class="q-icon" id="qIcon">📖</div>
+            <h2 id="qName">认读 10 个生字</h2>
+            <p id="qDesc">跟着卡片读一读，读完就盖章！</p>
+            <div class="ring-wrap">
+              <svg width="118" height="118"><circle cx="59" cy="59" r="50" fill="none" stroke="#E8E2D6" stroke-width="12"/><circle id="qRing" cx="59" cy="59" r="50" fill="none" stroke="#7ED957" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="0"/></svg>
+              <div class="ring-txt" id="ringTxt"><div><span id="qTime">10:00</span><small id="qTimeLabel">剩余时间</small></div></div>
+            </div>
+            <div id="qBonus" style="margin-top:14px;font-size:12px;font-weight:900;color:#B45309;background:#FFF0C9;border:2px solid var(--ink);border-radius:99px;padding:6px 12px;display:inline-block">⏱ 按时完成 +1 颗星</div>
+            <div class="q-steps" id="qSteps"><span class="on"></span><span></span><span></span><span></span></div>
+          </div>
+          <button class="btn quest-btn" onclick="completeTask()">我完成啦！</button>
+          <div class="quest-demo"><button onclick="simulateTimeout()">⏩ 原型演示：模拟超出时间</button></div>
+          <div class="quest-hint" id="questHint">完成会立刻看到星星，家长确认后可用 ✨</div>
+        </section>
+
+        <!-- 4 结算页 -->
+        <section class="page" data-page="reward">
+          <div class="reward-bg"></div><div class="reward-sun"></div>
+          <div class="reward-inner" style="padding-top:100px">
+            <div class="reward-hero" id="rewardHero">🌟</div>
+            <h2>太棒啦！</h2>
+            <p id="rewardSub">关卡完成，星星已入账</p>
+            <div class="gain">★ <span id="rewardGain">+3</span></div>
+            <div class="gain-break" id="gainBreak">基础 3 颗 + 准时 1 颗</div>
+            <div class="pending-note" id="pendingNote">⏳ 星星正在路上，爸爸妈妈确认后就能换愿望啦</div>
+            <div class="combo" id="comboBox">🔥 连续完成 3 关！音阶升一级</div>
+            <div class="chestpop" id="chestPop"><span class="g">🎁</span>今日全清！宝箱 +3 颗星<br><small style="font-size:11px;opacity:.6;font-weight:700">彩带与金光动画 · 可跳过</small></div>
+          </div>
+          <div class="reward-actions">
+            <button class="btn green" id="rewardNext" onclick="go('today')">继续闯关 →</button>
+            <button class="linkbtn" onclick="go('wish')">去看看我的愿望小屋</button>
+          </div>
+        </section>
+
+        <!-- 5 愿望小屋 -->
+        <section class="page" data-page="wish">
+          <div class="wish-top"><div class="em">🏠</div><div><h2>愿望小屋</h2><p>攒够星星，就能把它带回家</p></div></div>
+          <div class="wish-grid" id="wishGrid"></div>
+          <div class="wish-note">💛 只有「<b>可用星星</b>够了」的卡片会发光 —— 这是全 App 唯一使用发光的地方。还在路上（家长未确认）的星星会计入进度条，但不能兑换，卡片用中性的「等 N 颗星星到家」表达，不显示红色或不足警告。</div>
+        </section>
+
+        <!-- 6 成长图鉴 -->
+        <section class="page" data-page="badge">
+          <div class="sec-title">🏆 我的徽章 <small>3 / 8 已点亮</small></div>
+          <div class="badge-grid" id="badgeGrid"></div>
+          <div class="calendar"><b style="font-size:15px;font-weight:900">📅 连续打卡</b><div style="font-size:11px;opacity:.6;font-weight:700;margin-top:3px">本月已连续 7 天，差 3 天解锁「坚持小达人」</div>
+            <div class="cal-grid" id="calGrid"></div>
+          </div>
+          <div class="tree"><span class="em">🌳</span><b>我的成长树</b><p>多余的星星可以浇树 · 已浇灌 12 次</p>
+            <button class="btn small" style="margin-top:12px" onclick="waterTree()">用 1 颗星浇水 🌧</button>
+          </div>
+        </section>
+
+        <!-- 7 家长门禁 -->
+        <section class="page adult" data-page="gate">
+          <div class="gate">
+            <div class="lock">🔒</div><h2>家长专区</h2><p>这里是大人区域，需要密码和一道算术题<br>避免孩子误入或试出密码</p>
+            <div class="dots" id="gateDots"><i></i><i></i><i></i><i></i></div>
+            <div style="font-size:11px;color:#8A93A3;font-weight:700">4 位数字密码</div>
+            <div class="mathq">验证题：<b id="mathQ">4 + 3 = ?</b><input id="mathA" inputmode="numeric" placeholder="答案" style="width:64px;height:32px;border:1.5px solid #CFDDF7;border-radius:8px;padding:0 8px;font-size:14px;font-weight:800;margin-left:8px;text-align:center"></div>
+            <div class="keypad" id="keypad"></div>
+            <div class="gate-hint">原型演示：密码 2468，算术答案 7</div>
+          </div>
+        </section>
+
+        <!-- 8 家长 · 任务编排 -->
+        <section class="page adult" data-page="p-task">
+          <div class="parent-body">
+            <div id="confirmBox"></div>
+            <div class="pcard"><h3>📋 今日关卡 <small>拖拽模板即可编排</small></h3><div id="pTaskList"></div><button class="pbtn ghost">＋ 从模板库添加任务</button></div>
+            <div class="pcard"><h3>🧩 常用模板库</h3><div id="pTplList"></div></div>
+            <div class="pcard"><h3>⏱ 时间与截止</h3>
+              <div class="pset">目标时长 <small>逐任务设定，超时不扣分、只是没有加成</small><span style="font-weight:800;color:#2F6BD8">10 / 15 / 15 / 10 分</span></div>
+              <div class="pset">今日截止 <small>过了这个点，未开始的关卡明天再见</small><span style="font-weight:800;color:#2F6BD8">20:30</span></div>
+              <div class="pset">倒计时显示 <small>孩子端闯关页的进度环</small><div class="switch"></div></div>
+            </div>
+            <div class="pcard"><h3>⭐ 奖励设置</h3>
+              <div class="pset">普通任务 <small>1～3 颗星，孩子能心算</small><span style="font-weight:800;color:#2F6BD8">+2 ~ +3</span></div>
+              <div class="pset">较难任务 <small>家长逐个指定</small><span style="font-weight:800;color:#2F6BD8">+3 ~ +5</span></div>
+              <div class="pset">准时加成 <small>时限内完成额外 +1，不计入每日上限</small><span style="font-weight:800;color:#D2691E">+1 ★</span></div>
+              <div class="pset">每日星星上限 <small>只约束任务基础星与宝箱，不含准时加成</small><span style="font-weight:800;color:#2F6BD8">15</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9 家长 · 愿望与兑现 -->
+        <section class="page adult" data-page="p-wish">
+          <div class="parent-body">
+            <div id="pendingBox"></div>
+            <div class="pcard"><h3>🎁 已上架的愿望 <small>价格梯度 10 / 18 / 40 / 120</small></h3><div id="pWishList"></div><button class="pbtn ghost">＋ 上架新愿望</button></div>
+            <div class="pcard"><h3>🧾 星星流水 <small>只增不改，可审计</small></h3><div class="ledger" id="ledger"></div></div>
+            <div class="pcard"><h3>✅ 确认与撤回</h3>
+              <div class="pset">任务完成必须家长确认 <small>待确认的星星冻结兑换，通过后到账</small><div class="switch"></div></div>
+              <div class="pset">大额兑换需二次确认 <small>≥ 40 颗星的愿望</small><div class="switch"></div></div>
+              <div class="pset">驳回后任务可重做 <small>不追扣已花掉的星，只记一笔冲正流水</small><span style="color:#2F6BD8;font-weight:800">规则</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10 家长 · 报告 -->
+        <section class="page adult" data-page="p-report">
+          <div class="parent-body">
+            <div class="stat-row"><div class="stat"><b>86%</b><span>本周完成率</span></div><div class="stat"><b>7</b><span>连续天数</span></div><div class="stat"><b>42</b><span>本周得星</span></div></div>
+            <div class="pcard"><h3>📊 每日完成情况</h3><div class="barchart"><div style="height:78%"><span>一</span></div><div style="height:100%"><span>二</span></div><div style="height:64%"><span>三</span></div><div style="height:92%"><span>四</span></div><div style="height:86%"><span>五</span></div><div style="height:40%"><span>六</span></div><div style="height:20%;opacity:.35"><span>日</span></div></div><div style="height:20px"></div></div>
+            <div class="pcard"><h3>⏱ 任务类型分布</h3>
+              <div class="prow">📖 识字 <span style="margin-left:auto;font-weight:800">32%</span></div>
+              <div class="prow">➕ 算术 <span style="margin-left:auto;font-weight:800">26%</span></div>
+              <div class="prow">📚 阅读 <span style="margin-left:auto;font-weight:800">24%</span></div>
+              <div class="prow">🎹 练琴 <span style="margin-left:auto;font-weight:800">18%</span></div>
+            </div>
+            <div class="pcard"><h3>📤 周报</h3><p style="font-size:12px;color:#8A93A3;font-weight:600;line-height:1.7">生成一张不含任何儿童个人信息的图片，可分享给家人。</p><button class="pbtn">导出本周周报图片</button></div>
+          </div>
+        </section>
+
+        <!-- 11 家长 · 设置 -->
+        <section class="page adult" data-page="p-setting">
+          <div class="parent-body">
+            <div class="pcard"><h3>🔐 门禁与安全</h3>
+              <div class="pset">4 位数字密码 <small>当前：••••</small><span style="color:#2F6BD8;font-weight:800">修改</span></div>
+              <div class="pset">算术验证双门禁 <small>孩子会偷看输入，纯数字密码挡不住</small><div class="switch"></div></div>
+              <div class="pset">家长入口隐藏 <small>长按底部「家长」3 秒才出现</small><div class="switch"></div></div>
+            </div>
+            <div class="pcard"><h3>🔔 使用限制</h3>
+              <div class="pset">免打扰时段 <small>21:00 – 07:00 不播放音效</small><div class="switch"></div></div>
+              <div class="pset">任务语音朗读 <small>优先用家长录音，其次系统离线 TTS</small><div class="switch"></div></div>
+              <div class="pset">每日星星上限 <small>默认 15 颗</small><span style="color:#2F6BD8;font-weight:800">15</span></div>
+            </div>
+            <div class="pcard"><h3>✅ 家长确认</h3>
+              <div class="pset">每笔任务星需确认 <small>宝箱 / 连击等系统奖励自动到账，不必确认</small><div class="switch"></div></div>
+              <div class="pset">12 小时未处理自动通过 <small>兜底：别让大人的健忘卡住孩子兑换</small><div class="switch"></div></div>
+              <div class="pset">每日汇总提醒 <small>20:30 一次提醒，批量确认当天全部</small><div class="switch"></div></div>
+              <div class="pset">低风险任务免确认 <small>如「阅读绘本」，可按需放行</small><div class="switch off"></div></div>
+            </div>
+            <div class="pcard"><h3>👶 孩子资料</h3>
+              <div class="pset">昵称 <small>垲垲</small><span style="color:#2F6BD8;font-weight:800">修改</span></div>
+              <div class="pset">头像 <small>本地插画，不上传</small><span style="color:#2F6BD8;font-weight:800">修改</span></div>
+            </div>
+            <div class="pcard"><h3>☁️ 云同步（可选） <small>默认关闭</small></h3>
+              <div class="pset">同步方式 <small>只传一份加密 JSON，不上传照片与儿童信息</small><span style="color:#2F6BD8;font-weight:800">WebDAV</span></div>
+              <div class="pset">坚果云免费版 <small>每月 1GB 上传 / 3GB 下载，对几 KB 的数据绰绰有余</small><span class="pill ok">推荐</span></div>
+              <div class="pset">自动同步时机 <small>每日首次打开 + 家长确认之后</small><span style="color:#2F6BD8;font-weight:800">设置</span></div>
+              <p style="font-size:11px;color:#8A93A3;font-weight:600;line-height:1.7;margin-top:8px">不引入账号体系。密钥只存本机，云端只有密文；换设备时输入同一个密码即可恢复。</p>
+            </div>
+            <div class="pcard"><h3>💾 数据</h3><p style="font-size:11px;color:#8A93A3;font-weight:600;line-height:1.7">全程离线，无账号、无广告、无统计 SDK、不采集儿童个人信息。</p><button class="pbtn ghost">导出加密备份 JSON</button><button class="pbtn ghost">从备份恢复</button></div>
+          </div>
+        </section>
+
+        <!-- 全局：家长端顶栏 -->
+        <div class="parent-head" id="parentHead" style="display:none">
+          <div class="ph-row"><div class="ph-mark">家</div><div class="ph-title">家长中心</div><button class="ph-exit" onclick="lockParent()">退出家长端</button></div>
+          <div class="ptabs" id="ptabs"></div>
+        </div>
+
+        <!-- 全局：孩子端底部导航 -->
+        <div class="tabbar" id="tabbar"></div>
+        <div id="fx"></div>
+      </div>
+      <div class="homebar"></div>
+    </div>
+    <div class="phone-foot">闭环已更新：按时完成 +1 → 星星在路上 → 家长确认 → 兑换 → 兑现<br>家长端密码 2468、算术答案 7；「⏩ 模拟超出时间」可预览超时分支（右上角可静音）</div>
+  </div>
+
+  <aside class="notes">
+    <h3>当前页面 · 设计注释</h3>
+    <div class="note-title" id="noteTitle">闯关地图</div>
+    <div class="note-body" id="noteBody"></div>
+    <div class="divider"></div>
+    <h3>设计令牌</h3>
+    <div class="tokens" id="tokens"></div>
+    <div class="divider"></div>
+    <h3>实时状态</h3>
+    <div class="readout">
+      <div class="ro"><b id="roStar">12</b><span>星星总数</span></div>
+      <div class="ro"><b id="roAvail">12</b><span>可用</span></div>
+      <div class="ro"><b id="roConfirm">0</b><span>待确认</span></div>
+      <div class="ro"><b id="roPending">0</b><span>待兑现</span></div>
+    </div>
+    <button class="reset" onclick="resetAll()">↺ 重置原型状态</button>
+  </aside>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+/* ============ 页面与设计注释 ============ */
+const NAV = [
+  {group:'孩子端', items:[['map','闯关地图'],['today','今日关卡'],['quest','闯关页'],['reward','结算页'],['wish','愿望小屋'],['badge','成长图鉴']]},
+  {group:'家长端', items:[['gate','密码门禁'],['p-task','任务编排'],['p-wish','愿望·兑现'],['p-report','成长报告'],['p-setting','设置']]}
+];
+const NOTES = {
+  'map':['闯关地图', '<b>纵向卷轴世界地图</b>，一章对应一周。已完成节点金边打勾，当前节点带呼吸光圈和起点旗，未解锁灰化加锁。<br><br>星星余额与连续天数<b>常驻顶部</b>，孩子任何时候都知道自己有多少家底。地图路径用 Canvas 贝塞尔曲线绘制，滚动时节点轻微视差浮动。'],
+  'today':['今日关卡', '3–5 张横向滑动大卡片，每张只呈现<b>图标 + 名称 + 一句说明 + 星星价</b>，不依赖识字量。完成后卡片变成彩色印章态。<br><br><b>v0.2 新增时间要求</b>：每张卡标出目标时长、截止时刻和「按时 +1★」。超时仍拿基础星、不扣分 —— 倒计时是用来给奖励的，不是用来制造焦虑的。<br><br>卡片角标区分三种状态：⏳ 待确认（紫）、✓ 已确认（绿）、未开始。'],
+  'quest':['闯关执行页', '一次全屏只做一件事。大图标 96dp 级、任务名 28sp、说明最多两行。<br><br><b>进度环从装饰改成真实倒计时</b>：按家长设定的目标时长递减，剩 20% 变橙，归零后不锁死、不弹警告，只是不再给准时加成，提示仍是「基础星照样拿」。<br><br><b>喇叭按钮是刚需</b>：优先播放家长录音，没有再降级到系统离线 TTS。底部主按钮高 72dp 左右，远超 48dp 触控下限。'],
+  'reward':['结算页', '<b>即时反馈四件套照常触发</b>：星星粒子、数字滚动、盖章、轻震动，1 秒内完成；这一版多了两行 —— 星星拆分（基础 / 准时加成）和「星星正在路上」。<br><br><b>这是本次最关键的取舍</b>：家长确认绝不能把 1 秒反馈改成「等待审核」。孩子点完成的瞬间仍然看到星星爆出、总数跳动，只是这笔星进入「待确认」，兑换要等确认后解冻。'],
+  'wish':['愿望小屋', '2 列固定网格（不用瀑布流，儿童需要稳定的位置记忆）。卡片：图片占 60%、名称、右上角黄色圆形价签。<br><br><b>v0.2 双余额</b>：进度条按「总数（含在路上的星）」计算，让孩子始终看得到希望；兑换按钮只认「可用余额」。总数够但可用不够时，用中性的「⏳ 等 N 颗星星到家」，<b>不显示红色、不写"不足"</b>。<br><br>只有可用余额够的卡片才发光 —— 全 App 唯一的发光效果。'],
+  'badge':['成长图鉴', '徽章墙 + 连续打卡日历 + 成长树沉淀池。<br><br>成长树解决一个真实问题：孩子攒够星星却暂时不想兑换时，多余的星星仍有去处，不产生「白攒了」的沉没感。'],
+  'gate':['家长密码门禁', '<b>这里我对原方案做了一处加强</b>：4 位纯数字密码对 5–8 岁孩子基本无效 —— 他会看家长按、会挨个试。因此改为「数字密码 + 一道算术题」双门禁，并建议家长入口从孩子端底部导航里隐藏（长按 3 秒才出现）。<br><br>进入家长端后刻意切换成冷静的白 / 石墨灰 / 单一蓝，<b>不用任何卡通元素</b>，孩子误入也没兴趣。'],
+  'p-task':['家长 · 任务编排', '<b>v0.2 新增待确认队列</b>：孩子自评完成后这里出现逐条「通过 / 再试一次」，也支持一键全部通过，避免每天点 4 次。<br><br>目标时长与截止时刻可逐任务设置；<b>准时加成 +1 且不计入每日星星上限</b> —— 否则孩子准时完成反而会挤掉别的关卡的星，逻辑上说不通。<br><br>任务与模板分离，模板可复用，某一天可以单独改时长和奖励。'],
+  'p-wish':['家长 · 愿望与兑现', '<b>这是整套产品的信任核心</b>。孩子兑换后，这里出现「待兑现」队列，家长确认兑现后孩子端播放庆祝动画，形成闭环。注意和「任务页的待确认」区分：一个管星星进账，一个管承诺出账。<br><br>星星流水只增不改（记账式），驳回不追扣已花掉的星，只记一笔冲正流水。'],
+  'p-report':['家长 · 成长报告', '完成率、连续天数、星星收支、任务类型时长分布、可导出的周报图片。<br><br>加了时间要求后，这里还应补上「准时率」趋势 —— 它比完成率更能反映习惯养成。<br><br>刻意不放「排名 / 对比别人家的孩子」，只跟自己比。'],
+  'p-setting':['家长 · 设置', '门禁、免打扰、每日星星上限、语音方案、昵称头像、加密 JSON 备份恢复。<br><br><b>最容易忽略的一条：12 小时未处理自动通过</b>。家长确认是好事，但只要连着两天忘记点，孩子就会攒一屏「在路上」的星星却什么都换不了，信任一旦断掉很难重建。所以必须有超时兜底 + 每日一次批量提醒。<br><br>全程离线、无账号、无广告、无统计 SDK、不采集儿童个人信息。']
+};
+const TOKENS = [['天空蓝','#6FC3FF'],['阳光黄','#FFD24C'],['草地绿','#7ED957'],['珊瑚橙','#FF8A65'],['紫罗兰','#9B8CFF'],['奶油白','#FFF9F0'],['墨黑','#3A3A45']];
+
+/* ============ 状态 ============ */
+function initialState(){
+  return {
+    stars:12, pending:0, streak:7, combo:0, current:-1, parentUnlocked:false, muted:false,
+    pin:'', water:12, cleared:false, earnedToday:0, dailyCap:15,
+    timerLeft:0, timerTotal:0, timerHandle:null, timedOut:false,
+    // stars = 可用余额；pending = 家长待确认的星；总数 = stars + pending
+    tasks:[
+      {name:'认读 10 个生字', icon:'📖', desc:'跟着卡片读一读，读完就盖章！', star:2, limit:10, deadline:'19:30', done:false, confirmed:false, award:0, onTime:false, cat:'识字'},
+      {name:'算术 20 道题', icon:'➕', desc:'把小算式全部算出来', star:3, limit:15, deadline:'20:00', done:false, confirmed:false, award:0, onTime:false, cat:'算术'},
+      {name:'阅读绘本 15 分钟', icon:'📚', desc:'和爸爸妈妈一起读一本', star:3, limit:15, deadline:'20:30', done:false, confirmed:false, award:0, onTime:false, cat:'阅读'},
+      {name:'练琴 10 分钟', icon:'🎹', desc:'把今天的小曲子弹一遍', star:3, limit:10, deadline:'20:30', done:false, confirmed:false, award:0, onTime:false, cat:'练琴'}
+    ],
+    wishes:[
+      {name:'去公园野餐', emoji:'🧺', price:10, bg:'linear-gradient(135deg,#FFE9A8,#FFC48A)', meta:'剩余 2 次 · 本月有效'},
+      {name:'多看一集动画片', emoji:'📺', price:18, bg:'linear-gradient(135deg,#D8E4FF,#B8C8FF)', meta:'每周 2 次'},
+      {name:'挑一个小玩具', emoji:'🧸', price:40, bg:'linear-gradient(135deg,#FFD9E8,#FFB8CF)', meta:'剩余 1 次'},
+      {name:'周末去动物园', emoji:'🦒', price:120, bg:'linear-gradient(135deg,#D9F5C8,#A8E58A)', meta:'大愿望 · 长期目标'}
+    ],
+    coupons:[], ledger:[
+      '11-07 09:12　完成「认读生字」　<b>+2</b>',
+      '11-06 19:40　每日全清宝箱　<b>+3</b>',
+      '11-06 18:02　兑换「一集动画片」　<b>-18</b>',
+      '11-05 20:10　连续 7 天奖励　<b>+5</b>'
+    ]
+  };
+}
+let S = initialState();
+let currentPage = 'map';
+
+/* ============ 渲染框架 ============ */
+function buildNav(){
+  const nav = document.getElementById('nav');
+  nav.innerHTML = NAV.map(g=>'<div class="nav-group"><span class="nav-label">'+g.group+'</span>'+
+    g.items.map(it=>'<button class="chip'+(g.group==='家长端'?' adult':'')+'" data-go="'+it[0]+'" onclick="go(\''+it[0]+'\',true)">'+it[1]+'</button>').join('')+'</div>').join('');
+  document.getElementById('tokens').innerHTML = TOKENS.map(t=>'<span class="tok"><i style="background:'+t[1]+'"></i>'+t[0]+'</span>').join('');
+  document.getElementById('ptabs').innerHTML = [['p-task','任务'],['p-wish','愿望'],['p-report','报告'],['p-setting','设置']]
+    .map(t=>'<button class="ptab" data-ptab="'+t[0]+'" onclick="go(\''+t[0]+'\')">'+t[1]+(t[0]==='p-task'?'<span class="pdot" id="ptabDot" style="display:none">0</span>':'')+'</button>').join('');
+  document.getElementById('tabbar').innerHTML = [
+    ['map','🗺','闯关'],['wish','🎁','愿望'],['badge','🏆','图鉴'],['gate','⚙','家长']
+  ].map(t=>'<button class="tab" data-tab="'+t[0]+'" onclick="go(\''+t[0]+'\')"><span class="ti">'+t[1]+'</span>'+t[2]+(t[0]==='wish'?'<span class="dot" id="tabDot" style="display:none">1</span>':'')+'</button>').join('');
+  document.getElementById('keypad').innerHTML = ['1','2','3','4','5','6','7','8','9','清空','0','⌫']
+    .map(k=>'<button onclick="pinKey(\''+k+'\')">'+k+'</button>').join('');
+}
+
+function isAdult(p){ return p==='gate'||p.indexOf('p-')===0; }
+
+function go(p, preview){
+  if(p!=='quest') stopTimer();
+  // preview=true 用于设计稿导航：允许未解锁状态下直接查看任意家长页
+  if(!preview){
+    if(isAdult(p) && p!=='gate' && !S.parentUnlocked){ p='gate'; }
+    if(p==='gate' && S.parentUnlocked){ p='p-task'; }
+  }
+  currentPage=p;
+  document.querySelectorAll('.page').forEach(el=>el.classList.toggle('show', el.dataset.page===p));
+  const adult = isAdult(p);
+  document.getElementById('hud').style.display = adult?'none':'flex';
+  document.getElementById('soundToggle').style.display = adult?'none':'grid';
+  document.getElementById('tabbar').style.display = adult?'none':'flex';
+  document.getElementById('parentHead').style.display = adult?'block':'none';
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c.dataset.go===p));
+  document.querySelectorAll('.ptab').forEach(c=>c.classList.toggle('on', c.dataset.ptab===p));
+  const tabTarget = (p==='today'||p==='quest'||p==='reward')?'map':p;
+  document.querySelectorAll('.tab').forEach(c=>c.classList.toggle('on', c.dataset.tab===tabTarget));
+  const cur=document.querySelector('.page.show'); if(cur) cur.scrollTop=0;
+  const n=NOTES[p]||NOTES['map'];
+  document.getElementById('noteTitle').textContent=n[0];
+  document.getElementById('noteBody').innerHTML=n[1];
+  renderAll();
+  if(p==='quest'){ if(S.current<0||!S.tasks[S.current]) S.current=0; renderQuest(); }
+}
+
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._tm); t._tm=setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+/* ============ 音效 ============ */
+let actx=null;
+function tone(freq, delay, dur, vol, type){
+  if(S.muted) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type=type||'triangle'; o.frequency.setValueAtTime(freq, actx.currentTime+delay);
+    g.gain.setValueAtTime(0, actx.currentTime+delay);
+    g.gain.linearRampToValueAtTime(vol||.16, actx.currentTime+delay+.012);
+    g.gain.exponentialRampToValueAtTime(.001, actx.currentTime+delay+dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(actx.currentTime+delay); o.stop(actx.currentTime+delay+dur+.03);
+  }catch(e){}
+}
+function ding(level){ const f=660*Math.pow(1.12, Math.min(level||0,5)); tone(f,0,.28,.16); tone(f*1.5,.07,.22,.10,'sine'); }
+function victory(){ [523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.34,.14)); }
+
+/* ============ 粒子 ============ */
+function burst(n){
+  const fx=document.getElementById('fx');
+  const tx=315, ty=52;
+  for(let i=0;i<n;i++){
+    const p=document.createElement('div'); p.className='particle'; p.textContent='★';
+    const sx=120+Math.random()*150, sy=330+Math.random()*150;
+    p.style.left=sx+'px'; p.style.top=sy+'px'; fx.appendChild(p);
+    const mx=sx+(Math.random()*140-70), my=sy-140-Math.random()*90;
+    p.animate([
+      {transform:'translate(0,0) scale(.2) rotate(0deg)',opacity:0},
+      {transform:'translate('+(mx-sx)+'px,'+(my-sy)+'px) scale(1.5) rotate(150deg)',opacity:1,offset:.42},
+      {transform:'translate('+(tx-sx)+'px,'+(ty-sy)+'px) scale(.35) rotate(420deg)',opacity:0}
+    ],{duration:820+i*55,easing:'cubic-bezier(.34,1.56,.64,1)',fill:'forwards'}).onfinish=()=>p.remove();
+  }
+}
+function confetti(){
+  const ov=document.getElementById('overlay');
+  for(let i=0;i<26;i++){
+    const c=document.createElement('div'); c.className='confetti';
+    c.textContent=['🎉','🎊','⭐','✨','🎈'][i%5];
+    c.style.left=(5+Math.random()*90)+'%'; c.style.top=(-10+Math.random()*30)+'%';
+    c.style.animationDelay=(Math.random()*.5)+'s'; ov.appendChild(c);
+    setTimeout(()=>c.remove(),2600);
+  }
+}
+function countUp(el,from,to,dur){
+  const t0=performance.now();
+  function step(t){ const k=Math.min(1,(t-t0)/dur); el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(step); }
+  requestAnimationFrame(step);
+}
+
+/* ============ 各页面渲染 ============ */
+function renderAll(){
+  const total=S.stars+S.pending;
+  const sc=document.getElementById('starCount');
+  if(sc.textContent!==String(total)) countUp(sc, parseInt(sc.textContent)||0, total, 600);
+  document.getElementById('streakCount').textContent=S.streak;
+  document.getElementById('roStar').textContent=total;
+  document.getElementById('roAvail').textContent=S.stars;
+  document.getElementById('roConfirm').textContent=S.pending;
+  document.getElementById('roPending').textContent=S.coupons.length;
+  const pp=document.getElementById('pendingPill');
+  pp.style.display=S.pending?'flex':'none';
+  document.getElementById('pendingCount').textContent=S.pending;
+  const dot=document.getElementById('tabDot');
+  if(dot){ dot.style.display=S.coupons.length?'grid':'none'; dot.textContent=S.coupons.length; }
+  const wait=S.tasks.filter(t=>t.done&&!t.confirmed).length;
+  const pd=document.getElementById('ptabDot');
+  if(pd){ pd.style.display=wait?'inline-block':'none'; pd.textContent=wait; }
+  renderToday(); renderWish(); renderBadge(); renderParent();
+}
+
+function renderToday(){
+  const strip=document.getElementById('cardstrip');
+  strip.innerHTML=S.tasks.map((t,i)=>{
+    let tag='';
+    if(t.done&&!t.confirmed) tag='<div class="tc-tag wait">⏳ 待确认</div>';
+    else if(t.done&&t.confirmed) tag='<div class="tc-tag ok">✓ 已确认</div>';
+    const stamp=t.done?'<div class="stamp">'+(t.confirmed?'完成啦 ✓':'交给家长 ✓')+'</div>':'';
+    return '<div class="taskcard'+(t.done?' done':'')+'" onclick="openQuest('+i+')">'+tag+
+      '<div class="tc-icon">'+t.icon+'</div><h3>'+t.name+'</h3><p>'+t.desc+'</p>'+
+      '<div class="tc-time">⏱ '+t.limit+' 分钟 · 截止 '+t.deadline+'</div>'+
+      '<div class="tc-star">★ +'+t.star+' <span style="font-size:10px;font-weight:800">· 按时再 +1</span></div>'+
+      stamp+'</div>';
+  }).join('');
+  const done=S.tasks.filter(t=>t.done).length;
+  document.getElementById('todayBar').style.width=(done/S.tasks.length*100)+'%';
+  document.getElementById('todaySub').textContent=done+' / '+S.tasks.length+' 个关卡已完成'+(S.pending?' · '+S.pending+' 颗星在路上':'')+' · 全清宝箱 +3';
+  const next=S.tasks.findIndex(t=>!t.done);
+  const btn=document.getElementById('todayGo');
+  if(next<0){ btn.textContent='今日全清！去愿望小屋 🎁'; btn.onclick=()=>go('wish'); }
+  else { btn.textContent='开始闯关 →'; btn.onclick=startNext; }
+}
+
+function openQuest(i){
+  const t=S.tasks[i];
+  if(t&&t.done){ toast(t.confirmed?'这一关已经通过啦 ✓':'这一关交给爸爸妈妈确认中 ⏳'); return; }
+  S.current=i; go('quest');
+}
+function startNext(){ const i=S.tasks.findIndex(t=>!t.done); if(i<0){go('wish');return;} openQuest(i); }
+function renderQuest(){
+  const t=S.tasks[S.current]; if(!t) return;
+  document.getElementById('qIndex').textContent='关卡 '+(S.current+1)+' / '+S.tasks.length;
+  document.getElementById('qIcon').textContent=t.icon;
+  document.getElementById('qName').textContent=t.name;
+  document.getElementById('qDesc').textContent=t.desc;
+  document.getElementById('qSteps').innerHTML=S.tasks.map((_,i)=>'<span class="'+(i<=S.current?'on':'')+'"></span>').join('');
+  startTimer(t);
+}
+function speak(){ tone(520,0,.12,.09,'sine'); tone(680,.1,.12,.09,'sine'); tone(610,.2,.16,.09,'sine'); toast('🔊 朗读：'+S.tasks[S.current].name+'（原型用提示音代替，正式版播放家长录音 / 离线 TTS）'); }
+
+/* ---- 倒计时：任意时限压缩到约 20 秒真实时间，方便演示两种分支 ---- */
+function stopTimer(){ if(S.timerHandle){ clearInterval(S.timerHandle); S.timerHandle=null; } }
+function startTimer(t){
+  stopTimer();
+  S.timerTotal=t.limit*60; S.timerLeft=S.timerTotal; S.timedOut=false;
+  document.getElementById('questHint').textContent='完成会立刻看到星星，家长确认后可用 ✨';
+  updateTimerUI();
+  S.timerHandle=setInterval(()=>{
+    S.timerLeft=Math.max(0, S.timerLeft-S.timerTotal/100);
+    if(S.timerLeft<=0){ S.timedOut=true; stopTimer(); document.getElementById('questHint').textContent='时间到啦，基础星照样拿 ✨'; }
+    updateTimerUI();
+  },200);
+}
+function updateTimerUI(){
+  const sec=Math.ceil(S.timerLeft);
+  document.getElementById('qTime').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+  const ratio=S.timerTotal?S.timerLeft/S.timerTotal:0;
+  const ring=document.getElementById('qRing');
+  ring.setAttribute('stroke-dashoffset', String(314*(1-ratio)));
+  ring.setAttribute('stroke', S.timedOut?'#B0B6C0':(ratio<.2?'#FF8A65':'#7ED957'));
+  document.getElementById('ringTxt').classList.toggle('urgent', ratio<.2&&!S.timedOut);
+  document.getElementById('qTimeLabel').textContent=S.timedOut?'已超时':'剩余时间';
+  const t=S.tasks[S.current];
+  document.getElementById('qBonus').textContent=S.timedOut
+    ? '⏱ 超时完成 · 基础星照拿，明天再试准时星'
+    : '⏱ '+t.limit+' 分钟内完成 +1 颗星 · 截止 '+t.deadline;
+}
+function simulateTimeout(){
+  stopTimer(); S.timerLeft=0; S.timedOut=true; updateTimerUI();
+  document.getElementById('questHint').textContent='时间到啦，基础星照样拿 ✨';
+  toast('已模拟超时：不扣分，只是没有 +1 准时加成');
+}
+
+function completeTask(){
+  const t=S.tasks[S.current]; if(!t||t.done) return;
+  const onTime=!S.timedOut && S.timerLeft>0;
+  stopTimer();
+  t.done=true; t.confirmed=false; t.onTime=onTime; S.combo++;
+
+  // 基础星受每日上限约束；准时加成是额外奖励，不计入上限
+  const base=Math.min(t.star, Math.max(0, S.dailyCap-S.earnedToday));
+  S.earnedToday+=base;
+  const taskAward=base+(onTime?1:0);
+  t.award=taskAward;
+  S.pending+=taskAward;   // 任务星（含准时加成）进入「家长待确认」
+  S.ledger.unshift('11-07 12:00　完成「'+t.name+'」'+(onTime?' · 准时':'')+'　<b>待确认 +'+taskAward+'</b>');
+
+  // 宝箱 / 连击等系统算出来的奖励直接到账，不需要家长确认
+  const allDone=S.tasks.every(x=>x.done);
+  let chest=0;
+  if(allDone&&!S.cleared){
+    S.cleared=true;
+    chest=Math.min(3, Math.max(0, S.dailyCap-S.earnedToday));
+    S.earnedToday+=chest; S.stars+=chest;
+    S.ledger.unshift('11-07 12:00　每日全清宝箱　<b>+'+chest+'</b>');
+    setTimeout(victory,260);
+  }
+
+  ding(S.combo-1);
+  burst(taskAward+2);
+  document.getElementById('rewardGain').textContent='+'+taskAward;
+  document.getElementById('gainBreak').textContent=onTime
+    ? '基础 '+base+' 颗 + 准时加成 1 颗'
+    : '基础 '+base+' 颗 · 超时完成不扣分';
+  document.getElementById('pendingNote').textContent='⏳ '+taskAward+' 颗星正在路上，爸爸妈妈确认后就能换愿望啦';
+  document.getElementById('rewardSub').textContent=allDone?'今天所有关卡都通关啦！':'「'+t.name+'」完成，星星在路上';
+  document.getElementById('comboBox').classList.toggle('show', S.combo>=3);
+  document.getElementById('comboBox').textContent='🔥 连续完成 '+S.combo+' 关！音阶升 '+(S.combo-2)+' 级';
+  document.getElementById('chestPop').classList.toggle('show', allDone);
+  if(allDone) document.getElementById('chestPop').innerHTML='<span class="g">🎁</span>今日全清！宝箱 +'+chest+' 颗星（直接到账）<br><small style="font-size:11px;opacity:.6;font-weight:700">彩带与金光动画 · 可跳过</small>';
+  document.getElementById('rewardHero').textContent=allDone?'🏆':'🌟';
+  document.getElementById('rewardNext').textContent=allDone?'去看看愿望小屋 🎁':'继续闯关 →';
+  document.getElementById('rewardNext').onclick=()=>go(allDone?'wish':'today');
+  go('reward');
+  const sc=document.getElementById('starCount');
+  sc.classList.remove('bump'); void sc.offsetWidth; sc.classList.add('bump');
+  if(allDone) setTimeout(confetti,300);
+}
+
+function renderWish(){
+  const g=document.getElementById('wishGrid');
+  const total=S.stars+S.pending;
+  g.innerHTML=S.wishes.map((w,i)=>{
+    const can=S.stars>=w.price;              // 兑换只认可用余额
+    const totalEnough=total>=w.price;        // 进度条按总数算，让孩子看得到希望
+    const pct=Math.min(100,Math.round(total/w.price*100));
+    let action;
+    if(can) action='<button class="wish-btn" onclick="redeem('+i+')">🎉 兑换它</button>';
+    else if(totalEnough) action='<div class="wish-bar"><i style="width:100%;background:#9B8CFF"></i></div><div class="wish-wait">⏳ 等 '+S.pending+' 颗星星到家<br>就能换啦</div>';
+    else action='<div class="wish-bar"><i style="width:'+pct+'%"></i></div><div class="wish-need">还差 '+(w.price-total)+' 颗星</div>';
+    return '<div class="wishcard'+(can?' ready':'')+'">'+
+      '<div class="wish-img" style="background:'+w.bg+'">'+w.emoji+'<div class="wish-price">★ '+w.price+'</div></div>'+
+      '<div class="wish-body"><h3>'+w.name+'</h3><div class="wish-meta">'+w.meta+'</div>'+action+'</div></div>';
+  }).join('');
+}
+
+function redeem(i){
+  const w=S.wishes[i]; if(S.stars<w.price) return;
+  S.stars-=w.price;
+  const code='W-'+String(Date.now()).slice(-6);
+  const coupon={id:code,name:w.name,emoji:w.emoji,date:'2026-11-07',done:false};
+  S.coupons.push(coupon);
+  S.ledger.unshift('11-07 11:21　兑换「'+w.name+'」　<b>-'+w.price+'</b>');
+  victory(); confetti();
+  const ov=document.getElementById('overlay');
+  ov.innerHTML='<div class="coupon"><div class="coupon-top"><div class="em">'+w.emoji+'</div><h2>兑换券</h2><div style="font-size:12px;font-weight:700;opacity:.9">'+w.name+'</div></div>'+
+    '<div class="coupon-body"><p>这张券已经送到爸爸妈妈那里啦！<br>他们确认后会陪你一起兑现 🎈</p><div class="coupon-code">编号 '+code+'　·　'+coupon.date+'</div></div>'+
+    '<button class="btn" onclick="closeOverlay()">收好啦</button></div>';
+  ov.classList.add('show');
+  renderAll();
+}
+function closeOverlay(){ const ov=document.getElementById('overlay'); ov.classList.remove('show'); ov.querySelectorAll('.confetti').forEach(c=>c.remove()); }
+
+function renderBadge(){
+  const B=[['🌱','第一步',1],['🔥','连续7天',1],['📖','识字小能手',1],['⭐','50颗星',0],['🏅','全清达人',0],['🎹','练琴10次',0],['🌈','连续14天',0],['👑','月度之星',0],['🦉','阅读100本',0]];
+  document.getElementById('badgeGrid').innerHTML=B.map(b=>'<div class="badge'+(b[2]?' got':'')+'"><div class="em">'+b[0]+'</div><b>'+b[1]+'</b><small>'+(b[2]?'已获得':'未解锁')+'</small></div>').join('');
+  let cells='';
+  for(let i=1;i<=28;i++){
+    let cls=''; if(i>=1&&i<=7) cls='on'; if(i===8) cls='today';
+    cells+='<span class="'+cls+'">'+i+'</span>';
+  }
+  document.getElementById('calGrid').innerHTML=cells;
+  document.querySelector('.tree p').textContent='多余的星星可以浇树 · 已浇灌 '+S.water+' 次';
+}
+function waterTree(){
+  if(S.stars<1){ toast('星星不够啦，先去闯关吧'); return; }
+  S.stars--; S.water++; ding(0);
+  document.querySelector('.tree p').textContent='多余的星星可以浇树 · 已浇灌 '+S.water+' 次';
+  toast('🌧 浇了一次水，小树长高啦');
+  renderAll();
+}
+
+/* ============ 家长端 ============ */
+function renderParent(){
+  // 待确认（任务星进账）与待兑现（愿望出账）分成两个队列，避免混淆
+  const wait=S.tasks.map((t,i)=>({t,i})).filter(o=>o.t.done&&!o.t.confirmed);
+  document.getElementById('confirmBox').innerHTML=wait.length?
+    '<div class="confirm-card"><h3>⏳ 待确认 '+wait.length+' 笔 <small>'+S.pending+' 颗星在路上</small></h3>'+
+      wait.map(o=>'<div class="confirm-row"><span style="font-size:15px">'+o.t.icon+'</span><span class="cr-name">'+o.t.name+(o.t.onTime?' <span class="pill warn">准时</span>':'')+'</span>'+
+        '<span class="cr-star">+'+o.t.award+'★</span><button class="mini-ok" onclick="confirmTask('+o.i+')">通过</button><button class="mini-no" onclick="rejectTask('+o.i+')">再试一次</button></div>').join('')+
+      '<button class="pbtn" onclick="confirmAllTasks()">全部通过（每日一次批量确认）</button></div>':
+    '<div class="pcard"><h3>⏳ 待确认 <small>0 笔</small></h3><p style="font-size:12px;color:#8A93A3;font-weight:600;line-height:1.7">孩子完成关卡后，这里会出现待确认的星星。先到孩子端闯一关试试。</p></div>';
+  document.getElementById('pTaskList').innerHTML=S.tasks.map(t=>'<div class="prow"><span style="font-size:18px">'+t.icon+'</span><span>'+t.name+'<small style="display:block;font-size:10px;color:#8A93A3;font-weight:600">'+t.limit+' 分钟 · 截止 '+t.deadline+'</small></span>'+
+    '<span class="pill '+(t.confirmed?'ok':(t.done?'wait':''))+'" style="margin-left:auto">'+(t.confirmed?'已确认':(t.done?'待确认':'待完成'))+'</span><span style="font-weight:800;color:#D2691E">+'+t.star+'★</span></div>').join('');
+  document.getElementById('pTplList').innerHTML=[['📖','识字'],['➕','算术'],['📚','阅读'],['🎹','练琴'],['🧹','家务'],['⚽','运动'],['🎒','整理书包']]
+    .map(t=>'<div class="prow"><span style="font-size:18px">'+t[0]+'</span>'+t[1]+'<span class="padd">添加</span></div>').join('');
+  document.getElementById('pWishList').innerHTML=S.wishes.map(w=>'<div class="prow"><span style="font-size:18px">'+w.emoji+'</span>'+w.name+
+    '<span style="margin-left:auto;font-weight:800;color:#D2691E">'+w.price+'★</span><span class="pill gray">库存 2</span></div>').join('');
+  const pending=S.coupons.filter(c=>!c.done);
+  document.getElementById('pendingBox').innerHTML = pending.length?
+    '<div class="todo"><h3>🔔 待兑现 '+pending.length+' 项</h3>'+pending.map(c=>'<p style="margin-top:8px">'+c.emoji+' <b>'+c.name+'</b>　券号 '+c.id+'　'+c.date+'</p>').join('')+
+    '<button class="pbtn" onclick="confirmCoupon()">确认已兑现（通知孩子端播放庆祝动画）</button></div>':
+    '<div class="pcard"><h3>🔔 待兑现 <small>0 项</small></h3><p style="font-size:12px;color:#8A93A3;font-weight:600;line-height:1.7">孩子兑换愿望后，这里会出现兑现待办。到孩子端「愿望小屋」兑换一次试试。</p></div>';
+  document.getElementById('ledger').innerHTML=S.ledger.map(l=>'<div>'+l+'</div>').join('');
+}
+
+/* ---- 家长确认：通过 / 批量通过 / 退回重做 ---- */
+function confirmTask(i){
+  const t=S.tasks[i]; if(!t||!t.done||t.confirmed) return;
+  t.confirmed=true; S.pending=Math.max(0,S.pending-t.award); S.stars+=t.award;
+  S.ledger.unshift('11-07 12:05　家长确认「'+t.name+'」　<b>+'+t.award+'</b>');
+  ding(1); renderAll(); toast('✅ 已确认，'+t.award+' 颗星到账');
+}
+function confirmAllTasks(){
+  const list=S.tasks.filter(t=>t.done&&!t.confirmed);
+  if(!list.length){ toast('没有待确认的星星'); return; }
+  list.forEach(t=>{
+    t.confirmed=true; S.pending=Math.max(0,S.pending-t.award); S.stars+=t.award;
+    S.ledger.unshift('11-07 12:05　批量确认「'+t.name+'」　<b>+'+t.award+'</b>');
+  });
+  victory(); renderAll(); toast('✅ 已批量确认 '+list.length+' 笔，孩子端播放到账动画');
+}
+function rejectTask(i){
+  const t=S.tasks[i]; if(!t||!t.done||t.confirmed) return;
+  const base=t.award-(t.onTime?1:0);
+  S.pending=Math.max(0,S.pending-t.award);
+  S.earnedToday=Math.max(0,S.earnedToday-base);
+  S.ledger.unshift('11-07 12:05　家长驳回「'+t.name+'」　<b>冲正 -'+t.award+'</b>（不追扣已花的星）');
+  t.done=false; t.confirmed=false; t.award=0; t.onTime=false;
+  S.combo=Math.max(0,S.combo-1);
+  renderAll(); toast('已退回，孩子可以再试一次（不扣分）');
+}
+function showPendingInfo(){
+  const wait=S.tasks.filter(t=>t.done&&!t.confirmed);
+  const ov=document.getElementById('overlay');
+  ov.innerHTML='<div class="coupon"><div class="coupon-top" style="background:var(--violet)"><div class="em">⏳</div><h2>星星在路上</h2><div style="font-size:12px;font-weight:700;opacity:.9">一共 '+S.pending+' 颗</div></div>'+
+    '<div class="coupon-body"><p>这些星星已经赚到啦，<br>等爸爸妈妈点一下就到家 ✨</p>'+
+    '<ul class="info-list">'+wait.map(t=>'<li>'+t.icon+' '+t.name+'　<b>+'+t.award+'★</b></li>').join('')+'</ul>'+
+    '<div class="coupon-code">确认之后就可以用来换愿望啦</div></div>'+
+    '<button class="btn" onclick="closeOverlay()">知道啦</button></div>';
+  ov.classList.add('show');
+}
+
+function pinKey(k){
+  if(k==='清空'){ S.pin=''; }
+  else if(k==='⌫'){ S.pin=S.pin.slice(0,-1); }
+  else if(S.pin.length<4){ S.pin+=k; }
+  document.querySelectorAll('#gateDots i').forEach((d,i)=>d.classList.toggle('on', i<S.pin.length));
+  if(S.pin.length===4){
+    const a=document.getElementById('mathA').value.trim();
+    if(S.pin==='2468' && a==='7'){
+      S.parentUnlocked=true; S.pin=''; ding(2); toast('已进入家长端'); go('p-task');
+    }else{
+      S.pin=''; document.querySelectorAll('#gateDots i').forEach(d=>d.classList.remove('on'));
+      toast('密码或验证题不对，再试一次');
+    }
+  }
+}
+function lockParent(){ S.parentUnlocked=false; S.pin=''; go('map'); toast('已退出家长端'); }
+function confirmCoupon(){
+  S.coupons.forEach(c=>c.done=true);
+  const n=S.coupons.length; S.coupons=[];
+  toast('✅ 已确认 '+n+' 项兑现，孩子端会播放庆祝动画');
+  renderAll();
+}
+
+/* ============ 杂项 ============ */
+document.getElementById('soundToggle').addEventListener('click', function(){
+  S.muted=!S.muted; this.textContent=S.muted?'🔇':'🔊';
+  if(!S.muted) ding(0); toast(S.muted?'已静音':'音效已开启');
+});
+document.getElementById('overlay').addEventListener('click', e=>{ if(e.target.id==='overlay') closeOverlay(); });
+function resetAll(){ stopTimer(); S=initialState(); document.getElementById('starCount').textContent='12'; document.getElementById('overlay').classList.remove('show'); go('map'); toast('原型状态已重置'); }
+
+buildNav();
+go('map');
+</script>
+</body>
+</html>

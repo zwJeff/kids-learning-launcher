@@ -1,0 +1,44 @@
+# ==========================================================
+#  星星儿童桌面 · 发布用忽略规则
+#  公开仓库：私钥、真机数据、儿童信息、大体积工具链一律不上传
+# ==========================================================
+
+# 本地 Android 工具链（JDK + SDK build-tools 34，约 800MB，需自行准备）
+.toolchain/
+
+# WorkBuddy 项目工作数据（含开发日志、真机信息）
+.workbuddy/
+
+# 签名私钥 / 证书（绝不公开；build.sh 会在缺失时自行生成调试证书）
+*.keystore
+*.jks
+*.p12
+*.pem
+*.idsig
+
+# 构建产物与中间文件
+launcher/build/
+android/build/
+*.apk
+*.ap_
+*.dex
+*.class
+*.flat
+
+# 真机截图与预览（含儿童昵称、真实任务与星星数据）
+previews/
+
+# 本机数据快照 / 备份
+shared_prefs/
+*_snapshot*
+*.xml.bak
+*.bak
+
+# 系统与编辑器文件
+.DS_Store
+**/.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~

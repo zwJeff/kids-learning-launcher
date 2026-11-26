@@ -1,0 +1,33 @@
+Personal / Non-Commercial License
+
+Copyright (c) 2026 the project author
+
+This project is published for demonstration and personal, non-commercial
+use only.
+
+Permission is granted to view, fork, copy and modify the source code for
+your own private, non-commercial use, provided that this notice and the
+copyright notice are retained.
+
+Commercial use, sale, sublicensing, and redistribution for profit are NOT
+permitted without prior written permission from the copyright holder.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+--------------------------------------------------------------------------
+Third-party marks and assets
+
+All maps, characters, item boxes, question blocks and other visual elements
+in this project are drawn with CSS/SVG, and all sound effects are synthesized
+at runtime with WebAudio. No official game artwork, audio or other assets
+from Nintendo or any third party are bundled with this project.
+
+Mario, Super Mario and related marks are trademarks of Nintendo Co., Ltd.
+This project is a private, non-commercial personal project and is not
+affiliated with, endorsed by, or sponsored by Nintendo Co., Ltd.

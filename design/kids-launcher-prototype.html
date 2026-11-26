@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星星儿童桌面 · Kids Launcher 高保真交互原型</title>
+<style>
+:root{
+  --sky:#6FC3FF; --sun:#FFD24C; --grass:#7ED957; --coral:#FF8A65;
+  --violet:#9B8CFF; --cream:#FFF9F0; --ink:#3A3A45;
+  --bg1:#8ED2FF; --bg2:#DFF6D6;
+  --line:3px solid var(--ink);
+  --shadow:0 4px 0 rgba(58,58,69,.20), 0 8px 18px rgba(58,58,69,.12);
+  --font:"Yuanti SC","YouYuan","Hiragino Sans GB","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:none}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);color:var(--ink);background:#EAF4FD;min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+h1,h2,h3,h4,p{margin:0}
+
+/* ---------- 外层展示框架 ---------- */
+.topbar{max-width:1400px;margin:0 auto;padding:24px 24px 10px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-logo{width:52px;height:52px;border-radius:18px;background:var(--sun);border:var(--line);box-shadow:var(--shadow);display:grid;place-items:center;font-size:30px;color:#fff;text-shadow:0 2px 0 #d79b12;transform:rotate(-8deg)}
+.brand h1{font-size:24px;letter-spacing:1px}
+.brand p{font-size:13px;opacity:.62;margin-top:3px}
+.topbar-meta{font-size:12px;opacity:.6;border:2px dashed rgba(58,58,69,.25);padding:8px 12px;border-radius:12px}
+.nav{max-width:1400px;margin:0 auto;padding:6px 24px 14px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.nav-group{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.nav-label{font-size:11px;font-weight:800;letter-spacing:1px;opacity:.45;margin-right:2px}
+.chip{font-size:13px;font-weight:700;padding:7px 13px;border-radius:999px;background:#fff;border:2px solid rgba(58,58,69,.16);transition:.18s;white-space:nowrap}
+.chip:hover{transform:translateY(-2px);border-color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 3px 0 rgba(58,58,69,.25)}
+.chip.adult.on{background:#2F6BD8;border-color:#2F6BD8}
+.workbench{max-width:1400px;margin:0 auto;padding:0 24px 60px;display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap}
+
+/* ---------- 平板框架（横屏） ---------- */
+.tablet-wrap{flex:0 0 auto}
+.tablet{width:1120px;background:#2c2c36;border-radius:36px;padding:13px;box-shadow:0 24px 60px rgba(40,60,90,.28),inset 0 0 0 2px #555;border:2px solid #1e1e26;position:relative}
+.tablet::before{content:"";position:absolute;left:50%;top:6px;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:#1a1a22;box-shadow:inset 0 0 2px #000}
+.screen{width:1094px;height:700px;border-radius:26px;overflow:hidden;position:relative;background:linear-gradient(160deg,var(--bg1),var(--bg2));transition:background .6s}
+.tablet-foot{width:1120px;text-align:center;font-size:12px;opacity:.55;margin-top:14px;line-height:1.7}
+@media(max-width:1220px){.tablet-wrap{transform:scale(.72);transform-origin:top left;margin-bottom:-190px}}
+@media(max-width:900px){.tablet-wrap{transform:scale(.5);transform-origin:top left;margin-bottom:-340px}}
+
+/* ---------- 通用 ---------- */
+.page{position:absolute;inset:0;display:none;overflow:hidden}
+.page.show{display:block;animation:fadein .3s ease-out}
+.page.scroll{overflow-y:auto;scrollbar-width:none}
+.page.scroll::-webkit-scrollbar{display:none}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:62px;border-radius:99px;background:var(--sun);border:var(--line);box-shadow:0 5px 0 #D79B12,0 9px 16px rgba(58,58,69,.16);font-size:20px;font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18);transition:transform .15s,box-shadow .15s}
+.btn:active{transform:scale(.94) translateY(3px);box-shadow:0 2px 0 #D79B12}
+.btn.green{background:var(--grass);box-shadow:0 5px 0 #52A93A,0 9px 16px rgba(58,58,69,.16)}
+.btn.small{height:44px;font-size:15px;box-shadow:0 3px 0 #D79B12}
+.toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:99px;font-size:13px;font-weight:800;z-index:300;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- 儿童桌面 ---------- */
+.deco{position:absolute;font-size:34px;opacity:.8;pointer-events:none;animation:drift 6s ease-in-out infinite;filter:drop-shadow(0 2px 0 rgba(58,58,69,.15))}
+@keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.hud{position:absolute;top:0;left:0;right:0;height:76px;z-index:40;padding:14px 18px 8px;display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.35) 75%,transparent)}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--coral);border:var(--line);display:grid;place-items:center;font-size:25px;box-shadow:0 2px 0 rgba(58,58,69,.2)}
+.hud-name{font-size:16px;font-weight:800;line-height:1.15}
+.hud-name small{display:block;font-size:10px;font-weight:600;opacity:.55;margin-top:2px}
+.hud-pill{display:flex;align-items:center;gap:6px;height:38px;padding:0 13px;border-radius:99px;background:var(--cream);border:var(--line);box-shadow:0 2px 0 rgba(58,58,69,.2);font-size:14px;font-weight:900;white-space:nowrap}
+.hud-pill .bar{width:64px;height:10px;border-radius:99px;background:#E7E2DA;border:2px solid var(--ink);overflow:hidden}
+.hud-pill .bar i{display:block;height:100%;background:var(--grass);transition:width .5s}
+.hud-clock{margin-left:auto;font-size:22px;font-weight:900;background:var(--cream);border:var(--line);border-radius:16px;padding:6px 14px;box-shadow:0 2px 0 rgba(58,58,69,.2);font-variant-numeric:tabular-nums}
+.icon-btn{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.92);border:2.5px solid var(--ink);display:grid;place-items:center;font-size:17px;box-shadow:0 2px 0 rgba(58,58,69,.2)}
+.icon-btn:active{transform:scale(.9)}
+.gear-hold{position:relative}
+.gear-hold .holdring{position:absolute;inset:-5px;border-radius:50%;border:3px solid var(--sun);opacity:0;transform:scale(.7)}
+.gear-hold.holding .holdring{opacity:1;animation:holdspin 1.2s linear forwards}
+@keyframes holdspin{0%{transform:scale(.7) rotate(0)}100%{transform:scale(1.05) rotate(360deg)}}
+
+.desk{position:absolute;inset:76px 0 0;padding:26px 40px 30px;display:flex;flex-direction:column}
+.desk-title{font-size:22px;font-weight:900;text-shadow:0 2px 0 rgba(255,255,255,.65);display:flex;align-items:baseline;gap:10px}
+.desk-title small{font-size:12px;font-weight:700;opacity:.6}
+.planet-grid{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:22px 18px;align-content:center;justify-items:center;padding-top:14px}
+.planet{display:flex;flex-direction:column;align-items:center;gap:8px;transition:transform .18s}
+.planet:active{transform:scale(.9)}
+.planet .ball{width:118px;height:118px;border-radius:50%;border:var(--line);display:grid;place-items:center;font-size:56px;box-shadow:0 6px 0 rgba(58,58,69,.22),0 10px 20px rgba(58,58,69,.14);position:relative;animation:nodefloat 3.2s ease-in-out infinite}
+.planet:nth-child(2n) .ball{animation-delay:.5s}
+.planet:nth-child(3n) .ball{animation-delay:1.1s}
+@keyframes nodefloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.planet .ball::after{content:"";position:absolute;top:12px;left:16px;width:30px;height:18px;border-radius:50%;background:rgba(255,255,255,.5);transform:rotate(-24deg)}
+.planet .lbl{font-size:15px;font-weight:900;background:var(--cream);border:2.5px solid var(--ink);border-radius:99px;padding:3px 14px;box-shadow:0 2px 0 rgba(58,58,69,.18)}
+.planet.pop .ball{animation:planetpop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes planetpop{0%{transform:scale(1)}40%{transform:scale(1.22) rotate(-6deg)}100%{transform:scale(1)}}
+
+/* ---------- 锁定页 ---------- */
+.lock-bg{position:absolute;inset:0;background:linear-gradient(180deg,#2B3A75,#51489E 60%,#7E6BC4)}
+.lock-star{position:absolute;color:#fff;opacity:.85;animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:.95;transform:scale(1.15)}}
+.lock-inner{position:relative;z-index:5;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:20px}
+.lock-moon{font-size:96px;line-height:1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25));animation:sleepy 3s ease-in-out infinite}
+@keyframes sleepy{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(4deg) translateY(-8px)}}
+.lock-inner h2{font-size:36px;font-weight:900;margin-top:14px;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.lock-inner p{font-size:16px;font-weight:700;opacity:.85;margin-top:10px;line-height:1.8}
+.lock-actions{display:flex;gap:16px;margin-top:30px}
+.lock-actions .btn{width:230px}
+.btn.ghostw{background:rgba(255,255,255,.14);box-shadow:0 5px 0 rgba(0,0,0,.22);text-shadow:none}
+.zzz{position:absolute;font-size:26px;font-weight:900;color:#fff;opacity:0;animation:zzz 2.6s ease-out infinite}
+@keyframes zzz{0%{opacity:0;transform:translate(0,0) scale(.6)}30%{opacity:.9}100%{opacity:0;transform:translate(34px,-52px) scale(1.3)}}
+
+/* ---------- 家长门禁 ---------- */
+.gate{position:absolute;inset:0;background:#F7F9FC;padding:56px 30px 24px;display:flex;gap:40px;align-items:center;justify-content:center}
+.gate-l{max-width:340px}
+.gate .lock{width:74px;height:74px;border-radius:22px;background:#EDF3FF;display:grid;place-items:center;font-size:36px;margin-bottom:14px}
+.gate h2{font-size:24px;font-weight:800}
+.gate p{font-size:12px;color:#8A93A3;font-weight:600;margin-top:8px;line-height:1.8}
+.dots{display:flex;gap:12px;margin:22px 0 8px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #2F6BD8;background:#fff}
+.dots i.on{background:#2F6BD8}
+.mathq{margin-top:12px;background:#fff;border:1.5px solid #E6E9EF;border-radius:12px;padding:12px;font-size:14px;font-weight:700}
+.mathq b{color:#2F6BD8;font-size:19px}
+.mathq input{width:70px;height:34px;border:1.5px solid #CFDDF7;border-radius:8px;padding:0 8px;font-size:15px;font-weight:800;margin-left:8px;text-align:center;font-family:inherit}
+.keypad{display:grid;grid-template-columns:repeat(3,88px);gap:10px}
+.keypad button{height:56px;border-radius:12px;background:#fff;border:1.5px solid #E6E9EF;font-size:22px;font-weight:800;box-shadow:0 2px 0 rgba(30,50,90,.06)}
+.keypad button:active{background:#EDF3FF;transform:scale(.95)}
+
+/* ---------- 家长端 ---------- */
+.page.adult{background:#F7F9FC}
+.parent-head{position:absolute;top:0;left:0;right:0;z-index:35;background:#fff;border-bottom:1px solid #E6E9EF;padding:16px 20px 0}
+.ph-row{display:flex;align-items:center;gap:10px;padding-bottom:10px}
+.ph-mark{width:32px;height:32px;border-radius:9px;background:#2F6BD8;color:#fff;display:grid;place-items:center;font-size:15px;font-weight:900}
+.ph-title{font-size:18px;font-weight:800}
+.ph-sub{font-size:11px;color:#8A93A3;font-weight:600;margin-left:4px}
+.ph-exit{margin-left:auto;font-size:12px;font-weight:700;color:#2F6BD8;border:1.5px solid #CFDDF7;border-radius:8px;padding:6px 12px}
+.ptabs{display:flex;gap:2px}
+.ptab{flex:1;text-align:center;font-size:13px;font-weight:700;padding:10px 0;color:#8A93A3;border-bottom:2.5px solid transparent}
+.ptab.on{color:#2F6BD8;border-bottom-color:#2F6BD8}
+.parent-body{position:absolute;top:118px;bottom:0;left:0;right:0;overflow-y:auto;padding:16px 20px;scrollbar-width:none;display:none}
+.parent-body.show{display:block}
+.parent-body::-webkit-scrollbar{display:none}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.pcard{background:#fff;border:1px solid #E6E9EF;border-radius:16px;padding:14px 16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(30,50,90,.05)}
+.pcard h3{font-size:14px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.pcard h3 small{margin-left:auto;font-size:11px;font-weight:600;color:#8A93A3}
+.prow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #F0F2F6;font-size:13px;font-weight:600}
+.prow:first-of-type{border-top:none}
+.prow .app-ic{width:36px;height:36px;border-radius:11px;border:2px solid var(--ink);display:grid;place-items:center;font-size:19px;flex:0 0 auto}
+.pset{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid #F0F2F6;font-size:13px;font-weight:600}
+.pset:first-of-type{border-top:none}
+.pset small{display:block;font-size:10px;color:#8A93A3;font-weight:500;margin-top:2px}
+.switch{width:42px;height:24px;border-radius:99px;background:#2F6BD8;position:relative;flex:0 0 auto;transition:.15s}
+.switch::after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}
+.switch.off{background:#CBD2DD}
+.switch.off::after{right:auto;left:3px}
+.pill{font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;background:#EDF3FF;color:#2F6BD8}
+.pill.ok{background:#E9F8E8;color:#2E8B3E}
+.pill.gray{background:#F0F2F6;color:#8A93A3}
+.stepper{display:flex;align-items:center;gap:8px;margin-left:auto}
+.stepper button{width:26px;height:26px;border-radius:8px;background:#EDF3FF;color:#2F6BD8;font-size:15px;font-weight:900;border:1.5px solid #CFDDF7}
+.stepper b{min-width:64px;text-align:center;font-variant-numeric:tabular-nums;color:#2F6BD8}
+.catbar{display:flex;gap:8px;margin-bottom:10px}
+.catbar .chip{font-size:11px;padding:5px 11px}
+.stat-row{display:flex;gap:12px;margin-bottom:14px}
+.stat{flex:1;background:#fff;border:1px solid #E6E9EF;border-radius:14px;padding:12px 10px;text-align:center}
+.stat b{display:block;font-size:23px;font-weight:900;color:#2F6BD8}
+.stat span{font-size:10px;color:#8A93A3;font-weight:600}
+.barchart{display:flex;align-items:flex-end;gap:12px;height:110px;padding:10px 6px 0}
+.barchart div{flex:1;background:#2F6BD8;border-radius:6px 6px 0 0;opacity:.85;position:relative}
+.barchart div span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;color:#8A93A3;font-weight:600}
+.ubar{height:8px;background:#F0F2F6;border-radius:99px;overflow:hidden;margin-top:5px}
+.ubar i{display:block;height:100%;background:#2F6BD8;border-radius:99px}
+
+/* ---------- 主题卡片 ---------- */
+.theme-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tcard{border:2px solid #E6E9EF;border-radius:16px;overflow:hidden;background:#fff;text-align:left;transition:.18s;position:relative}
+.tcard:active{transform:scale(.97)}
+.tcard.on{border-color:#2F6BD8;box-shadow:0 0 0 3px rgba(47,107,216,.18)}
+.tcard .pv{height:74px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:26px}
+.tcard .nm{padding:8px 12px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px}
+.tcard .nm small{margin-left:auto;font-size:10px;color:#8A93A3;font-weight:600}
+.tcard .ck{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:#2F6BD8;color:#fff;display:none;place-items:center;font-size:12px;font-weight:900}
+.tcard.on .ck{display:grid}
+
+/* ---------- 右侧设计注释 ---------- */
+.notes{flex:1;min-width:280px;max-width:420px;background:#fff;border:1px solid #DDE8F3;border-radius:22px;padding:20px;box-shadow:0 8px 26px rgba(40,70,110,.08)}
+.notes h3{font-size:12px;letter-spacing:1.5px;color:#7A8AA0;font-weight:900;margin-bottom:10px}
+.notes .note-title{font-size:19px;font-weight:900;color:var(--ink);margin-bottom:8px}
+.notes .note-body{font-size:13px;line-height:1.85;color:#4A5568;font-weight:600}
+.notes .note-body b{color:var(--ink)}
+.divider{height:1px;background:#EAF0F7;margin:18px 0}
+.tokens{display:flex;flex-wrap:wrap;gap:8px}
+.tok{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;background:#F5F8FC;border-radius:8px;padding:5px 8px}
+.tok i{width:16px;height:16px;border-radius:5px;border:1.5px solid var(--ink);display:block}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+.particle{position:absolute;color:var(--sun);font-size:24px;text-shadow:0 2px 0 var(--ink);line-height:1}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><div class="brand-logo">★</div><div><h1>星星儿童桌面</h1><p>Kids Launcher · 高保真交互原型 v0.1 · 视觉/音效对齐《星星闯关》</p></div></div>
+  <div class="topbar-meta">1094 × 700 dp　·　Android 平板 · 横屏　·　主题引擎一键换肤演示</div>
+</div>
+<div class="nav" id="nav"></div>
+
+<div class="workbench">
+  <div class="tablet-wrap">
+    <div class="tablet">
+      <div class="screen" id="screen">
+
+        <!-- 1 儿童桌面 -->
+        <section class="page show" data-page="home" id="homePage">
+          <div id="decoLayer"></div>
+          <div class="hud">
+            <div class="avatar">🦊</div>
+            <div class="hud-name">垲垲<small>今天也要闪闪发光 ✨</small></div>
+            <div class="hud-pill" title="今日剩余可用时间">⏳ <span class="bar"><i id="timeBar" style="width:62%"></i></span><b id="timeLeftTxt">45 分钟</b></div>
+            <div class="hud-clock" id="clock">16:20</div>
+            <button class="icon-btn" id="soundToggle" title="开关音效">🔊</button>
+            <button class="icon-btn gear-hold" id="gearBtn" title="长按 1.2 秒进入家长专区"><span class="holdring"></span>⚙️</button>
+          </div>
+          <div class="desk">
+            <div class="desk-title" id="deskTitle">🌟 我的星球<small>点一颗星球，开始今天的冒险吧</small></div>
+            <div class="planet-grid" id="planetGrid"></div>
+          </div>
+        </section>
+
+        <!-- 2 锁定页 -->
+        <section class="page" data-page="lock" id="lockPage">
+          <div class="lock-bg"></div>
+          <div id="starField"></div>
+          <div class="lock-inner">
+            <div style="position:relative">
+              <div class="lock-moon">🌙</div>
+              <span class="zzz" style="top:-6px;right:-24px">Z</span>
+              <span class="zzz" style="top:6px;right:-38px;animation-delay:.7s">z</span>
+              <span class="zzz" style="top:20px;right:-50px;animation-delay:1.4s">z</span>
+            </div>
+            <h2>该休息啦</h2>
+            <p>今天的屏幕时间用完啦，小星星也要睡觉咯<br>去望望窗外、动动身体，明天再来冒险吧 🌟</p>
+            <div class="lock-actions">
+              <button class="btn" onclick="go('gate')">家长解锁 🔑</button>
+              <button class="btn ghostw" onclick="go('home')">明天见 👋</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3 家长门禁 -->
+        <section class="page adult" data-page="gate">
+          <div class="gate">
+            <div class="gate-l">
+              <div class="lock">🔒</div><h2>家长专区</h2>
+              <p>这里是大人区域，需要密码 + 一道算术题，避免孩子误入或试出密码。正式版进入家长端后整体切换为冷静的白/灰/蓝风格。</p>
+              <div class="dots" id="gateDots"><i></i><i></i><i></i><i></i></div>
+              <div style="font-size:11px;color:#8A93A3;font-weight:700">4 位数字密码</div>
+              <div class="mathq">验证题：<b id="mathQ">4 + 3 = ?</b><input id="mathA" inputmode="numeric" placeholder="答案"></div>
+            </div>
+            <div class="keypad" id="keypad"></div>
+          </div>
+        </section>
+
+        <!-- 4-7 家长端 -->
+        <section class="page adult" data-page="p-apps">
+          <div class="parent-body show" style="top:118px">
+            <div class="catbar" id="catbar"></div>
+            <div class="pcard"><h3>📱 应用白名单 <small>打勾的 App 才会出现在儿童桌面</small></h3><div id="appList"></div></div>
+            <div class="pcard"><h3>🛡 防护说明</h3><p style="font-size:12px;color:#8A93A3;font-weight:600;line-height:1.8">未放行的应用对孩子完全不可见、不可启动；桌面已拦截返回/最近任务键与系统设置入口。建议同时开启「防卸载」（设备管理器）。</p></div>
+          </div>
+        </section>
+
+        <section class="page adult" data-page="p-time">
+          <div class="parent-body show" style="top:118px">
+            <div class="pgrid">
+              <div>
+                <div class="pcard"><h3>⏱ 每日总时长</h3>
+                  <div class="pset">每天可用总时长<small>耗尽后整机进入休息页</small>
+                    <div class="stepper"><button onclick="step('total',-15)">−</button><b id="totalVal">60 分钟</b><button onclick="step('total',15)">＋</button></div></div>
+                  <div class="pset">时间到前 5 分钟提醒<small>星星角色气泡温和提醒</small><div class="switch" onclick="this.classList.toggle('off')"></div></div>
+                </div>
+                <div class="pcard"><h3>🌙 禁用时段</h3>
+                  <div class="pset">21:00 – 次日 07:00<small>睡眠时段，整机锁定</small><div class="switch" onclick="this.classList.toggle('off')"></div></div>
+                  <div class="pset">12:30 – 13:30<small>午休时段</small><div class="switch off" onclick="this.classList.toggle('off')"></div></div>
+                  <button class="pbtn ghost" style="width:100%;height:40px;border-radius:10px;background:#fff;color:#2F6BD8;border:1.5px solid #CFDDF7;font-size:13px;font-weight:800;margin-top:10px">＋ 添加时段</button>
+                </div>
+              </div>
+              <div>
+                <div class="pcard"><h3>🎯 单应用时限 <small>学习类可设为不限时</small></h3><div id="appLimits"></div></div>
+                <div class="pcard"><h3>👀 护眼</h3>
+                  <div class="pset">连续使用 20 分钟提醒休息<small>弹出做操动画</small><div class="switch" onclick="this.classList.toggle('off')"></div></div>
+                  <div class="pset">强制休息 5 分钟<small>提醒后锁定 5 分钟</small><div class="switch off" onclick="this.classList.toggle('off')"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page adult" data-page="p-report">
+          <div class="parent-body show" style="top:118px">
+            <div class="stat-row">
+              <div class="stat"><b>45<span style="font-size:12px">分</span></b><span>今日已用</span></div>
+              <div class="stat"><b>5.2<span style="font-size:12px">h</span></b><span>本周总时长</span></div>
+              <div class="stat"><b>62%</b><span>学习类占比</span></div>
+              <div class="stat"><b>7</b><span>连续达标天数</span></div>
+            </div>
+            <div class="pgrid">
+              <div class="pcard"><h3>📊 本周每日使用</h3><div class="barchart"><div style="height:70%"><span>一</span></div><div style="height:88%"><span>二</span></div><div style="height:55%"><span>三</span></div><div style="height:92%"><span>四</span></div><div style="height:75%"><span>五</span></div><div style="height:100%"><span>六</span></div><div style="height:38%"><span>日</span></div></div><div style="height:22px"></div></div>
+              <div class="pcard"><h3>📱 应用使用分布 <small>今日</small></h3><div id="usageList"></div></div>
+            </div>
+            <div class="pcard"><h3>📤 周报</h3><p style="font-size:12px;color:#8A93A3;font-weight:600;line-height:1.7">生成不含儿童个人信息的周报图片，可分享给家人。刻意不提供「和别人家孩子对比」。</p><button style="width:100%;height:42px;border-radius:10px;background:#2F6BD8;color:#fff;font-size:13px;font-weight:800;margin-top:10px">导出本周周报图片</button></div>
+          </div>
+        </section>
+
+        <section class="page adult" data-page="p-theme">
+          <div class="parent-body show" style="top:118px">
+            <div class="pgrid">
+              <div class="pcard"><h3>🎨 桌面主题 <small>一键切换 · 即时生效 · 主题包可扩展</small></h3><div class="theme-grid" id="themeGrid"></div></div>
+              <div>
+                <div class="pcard"><h3>🔊 音效与反馈</h3>
+                  <div class="pset">桌面音效<small>点击 ding / 胜利音阶 / 锁定柔和下行音</small><div class="switch" onclick="this.classList.toggle('off')"></div></div>
+                  <div class="pset">免打扰时段静音<small>21:00 – 07:00</small><div class="switch" onclick="this.classList.toggle('off')"></div></div>
+                  <div class="pset">图标尺寸<small>默认大图标 118dp</small><span class="pill">大 ▾</span></div>
+                </div>
+                <div class="pcard"><h3>🔐 门禁与安全</h3>
+                  <div class="pset">4 位数字密码<small>当前：••••</small><span style="color:#2F6BD8;font-weight:800">修改</span></div>
+                  <div class="pset">算术验证双门禁<small>孩子会偷看输入，纯数字密码挡不住</small><div class="switch" onclick="this.classList.toggle('off')"></div></div>
+                  <div class="pset">防卸载（设备管理器）<small>卸载需先解除管控</small><div class="switch" onclick="this.classList.toggle('off')"></div></div>
+                </div>
+                <div class="pcard"><h3>☁️ 预留能力 <small>二期/三期</small></h3>
+                  <div class="pset">多孩子档案<small>各自的白名单与时长规则</small><span class="pill gray">三期</span></div>
+                  <div class="pset">远程管理<small>家长手机查看报告、调整限制</small><span class="pill gray">三期</span></div>
+                  <div class="pset">星星闯关联动<small>学习时长赚星星解锁游戏</small><span class="pill gray">三期</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 家长端顶栏 -->
+        <div class="parent-head" id="parentHead" style="display:none">
+          <div class="ph-row"><div class="ph-mark">家</div><div class="ph-title">家长中心</div><span class="ph-sub">冷静白蓝风格 · 无卡通元素</span><button class="ph-exit" onclick="lockParent()">退出并锁定</button></div>
+          <div class="ptabs" id="ptabs"></div>
+        </div>
+
+        <div id="fx"></div>
+      </div>
+    </div>
+    <div class="tablet-foot">演示：桌面右上角 ⚙️ 长按 1.2 秒进家长专区（门禁密码 2468、算术答案 7）<br>家长中心「桌面主题」可一键换肤，儿童桌面即时整体切换 —— 主题引擎扩展性演示</div>
+  </div>
+
+  <aside class="notes">
+    <h3>当前页面 · 设计注释</h3>
+    <div class="note-title" id="noteTitle">儿童桌面</div>
+    <div class="note-body" id="noteBody"></div>
+    <div class="divider"></div>
+    <h3>设计令牌</h3>
+    <div class="tokens" id="tokens"></div>
+    <div class="divider"></div>
+    <h3>当前主题</h3>
+    <div class="note-body" id="themeReadout" style="font-size:12.5px"></div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+/* ============ 主题引擎（Theme Pack 演示） ============ */
+const THEMES = {
+  star:{ name:'星空漫游', icon:'🌟', bg:['#8ED2FF','#DFF6D6'], deco:['⭐','✨','☁️','🪐'], title:'🌟 我的星球', sub:'点一颗星球，开始今天的冒险吧',
+    pv:'linear-gradient(135deg,#8ED2FF,#DFF6D6)', desc:'默认主题 · 联动星星闯关 IP' },
+  forest:{ name:'森林探险', icon:'🌲', bg:['#DFF6C8','#A9E5A0'], deco:['🌲','🍄','🦋','🌼'], title:'🌲 森林小屋', sub:'小动物们都在等你啦',
+    pv:'linear-gradient(135deg,#DFF6C8,#A9E5A0)', desc:'嫩绿护眼 · 森系装饰' },
+  ocean:{ name:'海洋世界', icon:'🐠', bg:['#B9E8FF','#8FD0F5'], deco:['🐠','🐬','🫧','🐚'], title:'🌊 海底乐园', sub:'和小鱼一起出发',
+    pv:'linear-gradient(135deg,#B9E8FF,#8FD0F5)', desc:'浅蓝清爽 · 气泡漂浮' },
+  candy:{ name:'糖果乐园', icon:'🍭', bg:['#FFE3F1','#FFC9E2'], deco:['🍭','🧁','🍬','🎈'], title:'🍬 糖果小镇', sub:'甜甜的一天开始啦',
+    pv:'linear-gradient(135deg,#FFE3F1,#FFC9E2)', desc:'粉色甜美 · 女孩偏爱' }
+};
+let curTheme = 'star';
+function applyTheme(key, silent){
+  const t = THEMES[key]; if(!t) return;
+  curTheme = key;
+  document.documentElement.style.setProperty('--bg1', t.bg[0]);
+  document.documentElement.style.setProperty('--bg2', t.bg[1]);
+  // 装饰元素
+  const dl = document.getElementById('decoLayer');
+  const pos = [[6,18],[88,14],[14,72],[82,68],[50,8],[30,86],[68,84]];
+  dl.innerHTML = pos.map((p,i)=>'<span class="deco" style="left:'+p[0]+'%;top:'+p[1]+'%;font-size:'+(26+(i%3)*8)+'px;animation-delay:'+(i*.4)+'s">'+t.deco[i%t.deco.length]+'</span>').join('');
+  document.getElementById('deskTitle').innerHTML = t.title+'<small>'+t.sub+'</small>';
+  document.getElementById('themeReadout').innerHTML = '<b>'+t.icon+' '+t.name+'</b><br>'+t.desc+'<br><span style="opacity:.6">切换机制：Theme Pack（JSON + 资源目录）运行时注入，新增主题零代码</span>';
+  document.querySelectorAll('.tcard').forEach(c=>c.classList.toggle('on', c.dataset.theme===key));
+  if(!silent){ victory(); toast(t.icon+' 已切换到「'+t.name+'」'); }
+}
+
+/* ============ 页面与导航 ============ */
+const NAV = [
+  {group:'孩子端', items:[['home','星空桌面'],['lock','时间到锁定'],['gate','家长门禁']]},
+  {group:'家长端', items:[['p-apps','应用白名单'],['p-time','时间规则'],['p-report','使用报告'],['p-theme','主题与设置']]}
+];
+const NOTES = {
+  'home':['儿童桌面','<b>星球网格布局</b>：每个白名单 App 是一颗带描边和高光的大星球（118dp，远超 48dp 触控下限），待机轻微浮动，点击回弹 + ding 音效 + 星星粒子。<br><br>顶部 HUD 常驻：头像昵称、<b>今日剩余时间进度条</b>（孩子看得懂的时间观念）、卡通时钟。右上角 ⚙️ 需<b>长按 1.2 秒</b>才进家长专区，孩子误触进不去。<br><br>背景装饰随主题包更换 —— 现在去家长端「主题与设置」一键换肤试试。'],
+  'lock':['时间到锁定页','触发任一时长/时段规则后的全屏锁定页：<b>不说教、不恐吓</b>，月亮打瞌睡 + 漂浮的 Zzz，文案引导「去望望窗外」。<br><br>只有两个出口：家长解锁（进门禁）或明天见（回到桌面但所有星球置灰 —— 正式版实现）。进入时播放下行柔和音，配合免打扰时段自动静音。'],
+  'gate':['家长门禁','沿用星星闯关原型的<b>双门禁</b>：4 位数字密码 + 一道算术题。纯数字密码对 5–8 岁孩子基本无效 —— 他会看家长按、会挨个试。<br><br>演示密码 <b>2468</b>，算术答案 <b>7</b>。'],
+  'p-apps':['家长 · 应用白名单','列出设备已安装应用，开关即放行。按<b>学习 / 益智 / 影音 / 工具</b>分类筛选，新增应用默认不放行。<br><br>未放行应用对孩子完全不可见、不可启动；此处也是防卸载、系统设置防护的说明入口。'],
+  'p-time':['家长 · 时间规则','三层时间管控：<b>每日总时长</b>（整机）→ <b>单应用时限</b>（游戏限 20 分钟、学习类可不限时）→ <b>禁用时段</b>（睡眠/午休）。<br><br>护眼提醒独立成组：连续 20 分钟提醒，可升级为强制休息 5 分钟。'],
+  'p-report':['家长 · 使用报告','今日已用、本周总时长、学习类占比、连续达标天数 + 每日柱状图 + 应用分布。<br><b>学习类占比</b>是比总时长更有价值的指标 —— 家长关心的不只是「玩了多久」，更是「玩的是什么」。<br><br>周报导出为不含儿童个人信息的图片。'],
+  'p-theme':['家长 · 主题与设置','<b>主题引擎演示核心页</b>：4 套内置主题一键切换、儿童桌面即时整体换肤（背景渐变 + 漂浮装饰 + 文案语气全部来自 Theme Pack）。新增主题只需投放新主题包，不改代码。<br><br>右侧是音效、门禁安全，以及三期预留能力的占位（多孩子档案 / 远程管理 / 星星闯关联动）。']
+};
+const TOKENS = [['天空蓝','#6FC3FF'],['阳光黄','#FFD24C'],['草地绿','#7ED957'],['珊瑚橙','#FF8A65'],['紫罗兰','#9B8CFF'],['奶油白','#FFF9F0'],['墨黑','#3A3A45']];
+
+function buildNav(){
+  document.getElementById('nav').innerHTML = NAV.map(g=>'<div class="nav-group"><span class="nav-label">'+g.group+'</span>'+
+    g.items.map(it=>'<button class="chip'+(g.group==='家长端'?' adult':'')+'" data-go="'+it[0]+'" onclick="go(\''+it[0]+'\',true)">'+it[1]+'</button>').join('')+'</div>').join('');
+  document.getElementById('tokens').innerHTML = TOKENS.map(t=>'<span class="tok"><i style="background:'+t[1]+'"></i>'+t[0]+'</span>').join('');
+  document.getElementById('ptabs').innerHTML = [['p-apps','应用'],['p-time','时间'],['p-report','报告'],['p-theme','主题与设置']]
+    .map(t=>'<button class="ptab" data-ptab="'+t[0]+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>').join('');
+  document.getElementById('keypad').innerHTML = ['1','2','3','4','5','6','7','8','9','清空','0','⌫']
+    .map(k=>'<button onclick="pinKey(\''+k+'\')">'+k+'</button>').join('');
+}
+
+function isAdult(p){ return p==='gate'||p.indexOf('p-')===0; }
+function go(p, preview){
+  if(!preview){
+    if(isAdult(p) && p!=='gate' && !S.parentUnlocked){ p='gate'; }
+    if(p==='gate' && S.parentUnlocked){ p='p-apps'; }
+  }
+  document.querySelectorAll('.page').forEach(el=>el.classList.toggle('show', el.dataset.page===p));
+  const adult = isAdult(p);
+  document.getElementById('parentHead').style.display = (adult && p!=='gate')?'block':'none';
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c.dataset.go===p));
+  document.querySelectorAll('.ptab').forEach(c=>c.classList.toggle('on', c.dataset.ptab===p));
+  const n=NOTES[p]||NOTES['home'];
+  document.getElementById('noteTitle').textContent=n[0];
+  document.getElementById('noteBody').innerHTML=n[1];
+  if(p==='lock') lockTone();
+  if(p==='home') applyTheme(curTheme, true);
+}
+
+/* ============ 音效（对齐星星闯关：WebAudio 三角波合成） ============ */
+let S = { muted:false, parentUnlocked:false, pin:'', total:60,
+  limits:{ '🎬 动画屋':20, '🌟 星星闯关':30, '🧩 拼图岛':25, '🎨 画画板':0 } };
+let actx=null;
+function tone(freq, delay, dur, vol, type){
+  if(S.muted) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type=type||'triangle'; o.frequency.setValueAtTime(freq, actx.currentTime+delay);
+    g.gain.setValueAtTime(0, actx.currentTime+delay);
+    g.gain.linearRampToValueAtTime(vol||.16, actx.currentTime+delay+.012);
+    g.gain.exponentialRampToValueAtTime(.001, actx.currentTime+delay+dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(actx.currentTime+delay); o.stop(actx.currentTime+delay+dur+.03);
+  }catch(e){}
+}
+function ding(level){ const f=660*Math.pow(1.12, Math.min(level||0,5)); tone(f,0,.28,.16); tone(f*1.5,.07,.22,.10,'sine'); }
+function victory(){ [523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.34,.14)); }
+function lockTone(){ [392,330,262].forEach((f,i)=>tone(f,i*.22,.5,.10,'sine')); }
+
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._tm); t._tm=setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+/* ============ 儿童桌面 ============ */
+const APPS = [
+  {icon:'📖', name:'悟空识字', color:'#FFD24C', cat:'学习'},
+  {icon:'➕', name:'宝宝算术', color:'#7ED957', cat:'学习'},
+  {icon:'📚', name:'绘本馆',   color:'#6FC3FF', cat:'学习'},
+  {icon:'🎹', name:'小钢琴',   color:'#9B8CFF', cat:'益智'},
+  {icon:'🎨', name:'画画板',   color:'#FF8A65', cat:'益智'},
+  {icon:'🧩', name:'拼图岛',   color:'#7ED957', cat:'益智'},
+  {icon:'🎬', name:'动画屋',   color:'#6FC3FF', cat:'影音'},
+  {icon:'🌟', name:'星星闯关', color:'#FFD24C', cat:'益智'}
+];
+function renderDesk(){
+  document.getElementById('planetGrid').innerHTML = APPS.map((a,i)=>
+    '<button class="planet" onclick="openApp('+i+',this)"><span class="ball" style="background:'+a.color+'">'+a.icon+'</span><span class="lbl">'+a.name+'</span></button>').join('');
+}
+function openApp(i, el){
+  ding(i%4);
+  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  burst(5);
+  toast('打开「'+APPS[i].name+'」（原型演示 · 正式版将拉起对应 App 并开始计时）');
+}
+function burst(n){
+  const fx=document.getElementById('fx');
+  for(let i=0;i<n;i++){
+    const p=document.createElement('div'); p.className='particle'; p.textContent='★';
+    const sx=380+Math.random()*340, sy=240+Math.random()*220;
+    p.style.left=sx+'px'; p.style.top=sy+'px'; fx.appendChild(p);
+    p.animate([
+      {transform:'translate(0,0) scale(.2) rotate(0deg)',opacity:0},
+      {transform:'translate('+(Math.random()*160-80)+'px,'+(-120-Math.random()*80)+'px) scale(1.4) rotate(160deg)',opacity:1,offset:.45},
+      {transform:'translate(60px,-260px) scale(.3) rotate(400deg)',opacity:0}
+    ],{duration:800+i*60,easing:'cubic-bezier(.34,1.56,.64,1)',fill:'forwards'}).onfinish=()=>p.remove();
+  }
+}
+/* 时钟 */
+function tickClock(){
+  const d=new Date();
+  document.getElementById('clock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+setInterval(tickClock, 10000);
+/* 长按进家长区 */
+(function(){
+  const btn=document.getElementById('gearBtn'); let tm=null;
+  const start=e=>{ e.preventDefault(); btn.classList.add('holding'); tm=setTimeout(()=>{ btn.classList.remove('holding'); ding(2); go('gate'); },1200); };
+  const cancel=()=>{ clearTimeout(tm); btn.classList.remove('holding'); };
+  btn.addEventListener('mousedown',start); btn.addEventListener('touchstart',start,{passive:false});
+  btn.addEventListener('mouseup',cancel); btn.addEventListener('mouseleave',cancel); btn.addEventListener('touchend',cancel);
+})();
+
+/* ============ 锁定页星空 ============ */
+(function(){
+  const sf=document.getElementById('starField');
+  let h='';
+  for(let i=0;i<26;i++){
+    h+='<span class="lock-star" style="left:'+(Math.random()*96)+'%;top:'+(Math.random()*92)+'%;font-size:'+(8+Math.random()*14)+'px;animation-delay:'+(Math.random()*2.4)+'s">✦</span>';
+  }
+  sf.innerHTML=h;
+})();
+
+/* ============ 家长门禁 ============ */
+function pinKey(k){
+  if(k==='清空'){ S.pin=''; }
+  else if(k==='⌫'){ S.pin=S.pin.slice(0,-1); }
+  else if(S.pin.length<4){ S.pin+=k; }
+  document.querySelectorAll('#gateDots i').forEach((d,i)=>d.classList.toggle('on', i<S.pin.length));
+  if(S.pin.length===4){
+    const a=document.getElementById('mathA').value.trim();
+    if(S.pin==='2468' && a==='7'){
+      S.parentUnlocked=true; S.pin=''; ding(2); toast('已进入家长端'); go('p-apps');
+    }else{
+      S.pin=''; document.querySelectorAll('#gateDots i').forEach(d=>d.classList.remove('on'));
+      toast('密码或验证题不对，再试一次');
+    }
+  }
+}
+function lockParent(){ S.parentUnlocked=false; S.pin=''; go('home'); toast('已退出家长端，桌面保持锁定防护'); }
+
+/* ============ 家长端数据渲染 ============ */
+const ALL_APPS = APPS.concat([
+  {icon:'🛒', name:'应用商店', color:'#CBD2DD', cat:'工具'},
+  {icon:'⚙️', name:'系统设置', color:'#CBD2DD', cat:'工具'}
+]);
+const ALLOWED = {'📖':1,'➕':1,'📚':1,'🎹':1,'🎨':1,'🧩':1,'🎬':1,'🌟':1};
+function renderApps(){
+  const cats=['全部','学习','益智','影音','工具'];
+  document.getElementById('catbar').innerHTML=cats.map((c,i)=>'<button class="chip'+(i===0?' on':'')+'" onclick="filterCat(this,\''+c+'\')">'+c+'</button>').join('');
+  drawApps('全部');
+}
+function filterCat(btn,c){
+  document.querySelectorAll('#catbar .chip').forEach(x=>x.classList.remove('on'));
+  btn.classList.add('on'); drawApps(c); ding(0);
+}
+function drawApps(cat){
+  document.getElementById('appList').innerHTML = ALL_APPS.filter(a=>cat==='全部'||a.cat===cat).map(a=>{
+    const on=ALLOWED[a.icon];
+    return '<div class="prow"><span class="app-ic" style="background:'+a.color+'">'+a.icon+'</span>'+a.name+
+      '<span class="pill gray" style="margin-left:2px">'+a.cat+'</span>'+
+      '<div class="switch'+(on?'':' off')+'" style="margin-left:auto" onclick="toggleApp(this,\''+a.icon+'\')"></div></div>';
+  }).join('');
+}
+function toggleApp(el,icon){
+  el.classList.toggle('off'); ding(0);
+  const on=!el.classList.contains('off');
+  toast(on?'已放行，将出现在儿童桌面':'已移出白名单，孩子端即刻隐藏');
+}
+function renderLimits(){
+  document.getElementById('appLimits').innerHTML = Object.keys(S.limits).map(k=>{
+    const v=S.limits[k];
+    return '<div class="pset">'+k+'<small>'+(v===0?'不限时':'每日上限')+'</small>'+
+      '<div class="stepper"><button onclick="stepLim(\''+k+'\',-5)">−</button><b>'+(v===0?'不限时':v+' 分钟')+'</b><button onclick="stepLim(\''+k+'\',5)">＋</button></div></div>';
+  }).join('');
+}
+function stepLim(k,d){
+  let v=S.limits[k]+d;
+  if(v<0)v=0; if(v>120)v=120;
+  S.limits[k]=v; ding(0); renderLimits();
+}
+function step(key,d){
+  S.total=Math.min(240,Math.max(15,S.total+d));
+  document.getElementById('totalVal').textContent=S.total+' 分钟';
+  ding(0);
+}
+function renderUsage(){
+  const rows=[['📚 绘本馆','35 分钟',78],['📖 悟空识字','22 分钟',49],['🌟 星星闯关','18 分钟',40],['🎬 动画屋','12 分钟',27],['🎨 画画板','8 分钟',18]];
+  document.getElementById('usageList').innerHTML=rows.map(r=>
+    '<div style="padding:8px 0;border-top:1px solid #F0F2F6;font-size:12.5px;font-weight:700"><div style="display:flex;justify-content:space-between"><span>'+r[0]+'</span><span style="color:#2F6BD8">'+r[1]+'</span></div><div class="ubar"><i style="width:'+r[2]+'%"></i></div></div>').join('');
+}
+function renderThemes(){
+  document.getElementById('themeGrid').innerHTML = Object.keys(THEMES).map(k=>{
+    const t=THEMES[k];
+    return '<button class="tcard'+(k===curTheme?' on':'')+'" data-theme="'+k+'" onclick="applyTheme(\''+k+'\')">'+
+      '<span class="ck">✓</span><div class="pv" style="background:'+t.pv+'">'+t.deco.slice(0,3).join(' ')+'</div>'+
+      '<div class="nm">'+t.icon+' '+t.name+'<small>'+t.desc+'</small></div></button>';
+  }).join('');
+}
+
+document.getElementById('soundToggle').addEventListener('click', function(){
+  S.muted=!S.muted; this.textContent=S.muted?'🔇':'🔊';
+  if(!S.muted) ding(0); toast(S.muted?'已静音':'音效已开启');
+});
+
+/* ============ 启动 ============ */
+buildNav(); renderDesk(); renderApps(); renderLimits(); renderUsage(); renderThemes();
+applyTheme('star', true); tickClock(); go('home', true);
+</script>
+</body>
+</html>
