@@ -1,40 +1,77 @@
 # ==========================================================
-#  星星儿童桌面 · 发布用忽略规则
-#  公开仓库：私钥、真机数据、儿童信息、大体积工具链一律不上传
+#  星星儿童桌面 · 敏感信息与本地文件统一忽略规则
+#  公开仓库只放源码与文档。以下所有规则集中在这一处维护，
+#  不要再把私有规则分散写进 .git/info/exclude 或各子目录。
+#  分组顺序：凭证密钥 → 真机数据与备份 → 本地配置与日志
+#            → 截图/归档/产物 → 工具链与工作数据 → 系统编辑器
 # ==========================================================
 
-# 本地 Android 工具链（JDK + SDK build-tools 34，约 800MB，需自行准备）
-.toolchain/
-
-# WorkBuddy 项目工作数据（含开发日志、真机信息）
-.workbuddy/
-
-# 签名私钥 / 证书（绝不公开；build.sh 会在缺失时自行生成调试证书）
+# --- 1. 签名私钥、证书、密钥与口令 -----------------------------
+# debug.keystore 是覆盖安装同一台平板的关键，绝不上传；
+# build.sh 在缺失时会自行生成一张调试证书。
 *.keystore
 *.jks
 *.p12
+*.pfx
 *.pem
+*.key
 *.idsig
+*.apk.idsig
+keystore.properties
+signing.properties
+local.properties
+.env
+.env.*
+!.env.example
+secrets.*
+*credentials*.json
+*secrets*.json
 
-# 构建产物与中间文件
-launcher/build/
-android/build/
+# --- 2. 真机数据、导出快照与备份（含儿童昵称、任务、PIN、星星） ---
+shared_prefs/
+starquest.xml
+kidslauncher.xml
+*snapshot*
+*.xml.bak
+*.bak
+*-backup.json
+星星闯关-backup.json
+backups/
+backup/
+photos/
+photo/
+*.db
+*.sqlite
+*.sqlite3
+
+# --- 3. 本地私有配置与运行日志 ---------------------------------
+*.local.json
+*.local.html
+*.log
+logcat*.txt
+uiautomator*.xml
+tmp/
+temp/
+
+# --- 4. 真机截图、界面预览与历史安装包 -------------------------
+previews/
+screenshots/
+archive/
 *.apk
+*.aab
 *.ap_
 *.dex
 *.class
 *.flat
+launcher/build/
+android/build/
+build/
 
-# 真机截图与预览（含儿童昵称、真实任务与星星数据）
-previews/
+# --- 5. 本地工具链与项目工作数据 -------------------------------
+.toolchain/
+.workbuddy/
 
-# 本机数据快照 / 备份
-shared_prefs/
-*_snapshot*
-*.xml.bak
-*.bak
-
-# 系统与编辑器文件
+# --- 6. 系统与编辑器文件 ---------------------------------------
 .DS_Store
 **/.DS_Store
 Thumbs.db
