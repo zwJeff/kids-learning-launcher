@@ -67,6 +67,11 @@ launcher/build/
 android/build/
 build/
 
+# 公开下载目录：唯一允许提交安装包的位置（其余 *.apk 仍一律忽略）
+# 例外必须写在 *.apk 之后，且只对 releases/ 生效，不影响 archive/。
+!releases/
+!releases/*.apk
+
 # --- 5. 本地工具链与项目工作数据 -------------------------------
 .toolchain/
 .workbuddy/
